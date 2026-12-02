@@ -1,6 +1,8 @@
 ---
 name: Build Docs
 
+permissions: {}
+
 on:
   push:
     branches: [main]
@@ -30,18 +32,21 @@ jobs:
         os: ["ubuntu-latest"]
         environment-file: [docs/environment.yaml]
         experimental: [false]
+    permissions:
+      contents: write # push to gh-pages (actions-gh-pages + versions switcher)
     defaults:
       run:
         shell: bash -l {0}
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1 # zizmor: ignore[artipacked] versions switcher step runs `git push` on tags
         with:
           fetch-depth: 0
+          persist-credentials: true
 
       - name: Setup micromamba
-        uses: mamba-org/setup-micromamba@v3
+        uses: mamba-org/setup-micromamba@v3.2.1
         with:
           environment-file: ${{ matrix.environment-file }}
           micromamba-version: "latest"
@@ -58,14 +63,14 @@ jobs:
 
       - name: Upload artifact
         if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: docs_artifact
           path: docs_artifact.zip
 
       - name: Publish to Github Pages on main (dev)
         if: ${{ github.ref == 'refs/heads/main' }}
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: docs/build/html/
@@ -74,7 +79,7 @@ jobs:
 
       - name: Publish to Github Pages on release (versioned)
         if: ${{ github.ref_type == 'tag' }}
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: docs/build/html/
@@ -82,7 +87,7 @@ jobs:
 
       - name: Publish to Github Pages on release (stable)
         if: ${{ github.ref_type == 'tag' }}
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: docs/build/html/
@@ -98,7 +103,7 @@ jobs:
           git pull
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          python update_version_json.py --version ${{ github.ref_name }}
+          python update_version_json.py --version "${GITHUB_REF_NAME}"
           git add versions.json
           git commit -m "Update versions switcher"
           git push

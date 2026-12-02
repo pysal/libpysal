@@ -9,6 +9,8 @@
 #--------------------------------------------------
 name: Release & Publish
 
+permissions: {}
+
 on:
   push:
     # Sequence of patterns matched against refs/tags
@@ -25,18 +27,21 @@ jobs:
   build:
     name: Create release & publish to PyPI
     runs-on: ubuntu-latest
+    env:
+      REF: ${{ github.ref }}
     permissions:
       id-token: write  # MANDATORY for trusted publishing to PyPI
       contents: write  # MANDATORY for the Github release action
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0 # Fetch all history for all branches and tags.
+          persist-credentials: false
 
       - name: Set up python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.x"
 
@@ -47,14 +52,14 @@ jobs:
           twine check --strict dist/*
 
       - name: Create Release Notes
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         with:
           github-token: ${{secrets.GITHUB_TOKEN}}
           script: |
-            await github.request(`POST /repos/${{ github.repository }}/releases`, {
-               tag_name: "${{ github.ref }}",
+            await github.request(`POST /repos/${process.env.GITHUB_REPOSITORY}/releases`, {
+               tag_name: process.env.REF,
                generate_release_notes: true
              });
 
       - name: Publish distribution 📦 to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@v1.14.3

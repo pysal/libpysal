@@ -1,4 +1,7 @@
 name: Test reverse dependencies
+
+permissions: {}
+
 on:
   push:
     branches: [main]
@@ -16,9 +19,10 @@ jobs:
     name: Reverse dependency testing
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: scientific-python/reverse-dependency-testing-action@main
         with:
