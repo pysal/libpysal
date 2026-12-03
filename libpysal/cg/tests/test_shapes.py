@@ -586,6 +586,27 @@ class TesttestPolygon:
         assert p.contains_point((5, 5)) == 1
         assert p.contains_point((10, 10)) == 0
 
+    def test_contains_point_nested_rings(self):
+        # rings nested inside holes, see gh-308
+        def square(r):
+            return [Point((-r, -r)), Point((-r, r)), Point((r, r)), Point((r, -r))]
+
+        # solid square island inside the hole of a square torus
+        island = Polygon([square(1), square(0.5)], holes=[square(0.75)])
+        assert island.contains_point((0, 0))
+        assert not island.contains_point((0.6, 0))
+        assert island.contains_point((0.9, 0))
+        assert not island.contains_point((2, 0))
+
+        # two concentric square tori
+        double_torus = Polygon(
+            [square(1), square(0.5)], holes=[square(0.75), square(0.25)]
+        )
+        assert not double_torus.contains_point((0, 0))
+        assert double_torus.contains_point((0.4, 0))
+        assert not double_torus.contains_point((0.6, 0))
+        assert double_torus.contains_point((0.9, 0))
+
 
 class TesttestRectangle:
     def test___init__1(self):
