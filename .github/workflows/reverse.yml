@@ -54,16 +54,22 @@ jobs:
             osmnx
             fast_hdbscan
             numba
+            neatnet
+          # PYTEST_ADDOPTS skips downstream tests that also fail on libpysal 4.15.1.
+          # Remove each one once a fixed release is on conda-forge:
+          # - esda 2.10.0: Moran_Local plot tests (geopandas 1.2), test_topo image
+          # - spml 0.2.2: test_fit_with_strict_option (regex vs multi-line message)
           installation_command: >-
             git config --global --add safe.directory /github/workspace;
             pip install 'pulp<4' --force-reinstall;
             pip install -e .;
             python -c 'import libpysal; libpysal.examples.fetch_all()';
+            export PYTEST_ADDOPTS='-k "not (TestMoranLocal and test_plot and not scatter)
+            and not (test_topo and test_plots)
+            and not test_fit_with_strict_option"';
           fail_on_failure: true
           xfail: >-
             mgwr
-            tobler
             geosnap
-            pointpats
           verbose: true
           parallel: false
