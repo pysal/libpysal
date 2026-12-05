@@ -178,7 +178,7 @@ class Rect:
         return dc
 
     def does_intersect(self, o):
-        """Check whether the rectangles interect.
+        """Check whether the rectangles intersect.
 
         Parameters
         ----------
@@ -994,7 +994,7 @@ def avg_diagonals(node, onodes):
     ----------
     node : libpysal.cg._NodeCursor
         The target node in question.
-    onodes : ist
+    onodes : list
         A list of ``libpysal.cg._NodeCursor`` objects.
 
     Returns

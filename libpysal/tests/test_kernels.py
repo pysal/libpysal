@@ -144,6 +144,3 @@ def test_kernel_taper(distances, bandwidth):
     expected = kernels._gaussian(distances, bandwidth)
     expected[distances > taper_val] = 0.0
     np.testing.assert_array_almost_equal(result, expected)
-
-
-

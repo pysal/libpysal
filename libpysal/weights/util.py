@@ -1169,7 +1169,7 @@ def lat2SW(nrows=3, ncols=5, criterion="rook", row_st=False):
     -----
     Observations are row ordered: first k observations are in row 0,
     next k in row 1, and so on. This method directly creates the W
-    matrix using the strucuture of the contiguity type.
+    matrix using the structure of the contiguity type.
 
     Examples
     --------

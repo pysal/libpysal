@@ -31,7 +31,7 @@ def _vertex_set_intersection(geoms, rook=True, ids=None, by_perimeter=False):
         is constructed.
     by_perimeter : bool (default: False)
         whether to compute perimeter-weighted contiguity. By default, this returns
-        the raw length of perimeter overlap betwen contiguous polygons or lines.
+        the raw length of perimeter overlap between contiguous polygons or lines.
         In the case of LineString/MultiLineString input geoms, this is likely to
         result in empty weights, where all observations are isolates.
 
@@ -112,7 +112,7 @@ def _queen(geoms, ids=None, by_perimeter=False):
         is constructed.
     by_perimeter : bool (default: False)
         whether to compute perimeter-weighted contiguity. By default, this returns
-        the raw length of perimeter overlap betwen contiguous polygons or lines.
+        the raw length of perimeter overlap between contiguous polygons or lines.
         In the case of LineString/MultiLineString input geoms, this is likely to
         result in empty weights, where all observations are isolates.
 
@@ -156,7 +156,7 @@ def _rook(geoms, ids=None, by_perimeter=False):
         is constructed.
     by_perimeter : bool (default: False)
         whether to compute perimeter-weighted contiguity. By default, this returns
-        the raw length of perimeter overlap betwen contiguous polygons or lines.
+        the raw length of perimeter overlap between contiguous polygons or lines.
         In the case of LineString/MultiLineString input geoms, this is likely to
         result in empty weights, where all observations are isolates.
 
@@ -270,7 +270,7 @@ def _fuzzy_contiguity(
     """
     if buffer is not None and tolerance is not None:
         raise ValueError(
-            "Only one of `tolerance` and `buffer` can be speciifed, not both."
+            "Only one of `tolerance` and `buffer` can be specified, not both."
         )
 
     if not isinstance(geoms, geopandas.base.GeoPandasBase):

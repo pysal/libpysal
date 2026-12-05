@@ -228,7 +228,7 @@ class Arc_KDTree(temp_KDTree):
         eps = sphere.arcdist2linear(eps, self.radius)
         # scipy.sphere.KDTree.query_ball_point appears to ignore
         # the eps argument. we have some floating point errors moving
-        # back and forth between cordinate systems, so we'll account
+        # back and forth between coordinate systems, so we'll account
         # for that be adding some to our radius, 3*float's eps value.
         if r > 0.5 * self.circumference:
             raise ValueError(

@@ -22,7 +22,7 @@ class ArcGISDbfIO(fileio.FileIO):
     PySAL during both file reading and file writing. The next three columns hold
     origin IDs, destinations IDs, and weight values. When the file has three columns,
     it is assumed that only these data columns exist in the stated order. The name
-    for the orgin IDs column should be the name of ID variable in the original
+    for the origin IDs column should be the name of ID variable in the original
     source data table. The names for the destination IDs and weight values columns
     are NID and WEIGHT, respectively. ArcGIS Spatial Statistics tools support only
     unique integer IDs. Therefore, the values for origin and destination ID columns

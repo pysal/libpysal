@@ -56,8 +56,8 @@ def _validate_coplanar(triangulator):
     ):
         if coplanar not in ["raise", "jitter", "clique"]:
             raise ValueError(
-                f"Recieved option coplanar='{coplanar}', but only options "
-                "'raise','clique','jitter' are suppported."
+                f"Received option coplanar='{coplanar}', but only options "
+                "'raise','clique','jitter' are supported."
             )
 
         # validate geometry input
@@ -135,8 +135,8 @@ def _delaunay(coordinates, coplanar):
     ----------
     coordinates :  numpy.ndarray, geopandas.GeoSeries, geopandas.GeoDataFrame
         geometries containing locations to compute the delaunay triangulation.  If
-        a geopandas object with Point geoemtry is provided, the .geometry attribute
-        is used. If a numpy.ndarray with shapely geoemtry is used, then the
+        a geopandas object with Point geometry is provided, the .geometry attribute
+        is used. If a numpy.ndarray with shapely geometry is used, then the
         coordinates are extracted and used.  If a numpy.ndarray of a shape (2,n) is
         used, it is assumed to contain x, y coordinates.
     ids : numpy.narray (default: None)
@@ -219,8 +219,8 @@ def _gabriel(coordinates, coplanar):
     ----------
     coordinates :  numpy.ndarray, geopandas.GeoSeries, geopandas.GeoDataFrame
         geometries containing locations to compute the delaunay triangulation.  If
-        a geopandas object with Point geoemtry is provided, the .geometry attribute
-        is used. If a numpy.ndarray with shapely geoemtry is used, then the
+        a geopandas object with Point geometry is provided, the .geometry attribute
+        is used. If a numpy.ndarray with shapely geometry is used, then the
         coordinates are extracted and used.  If a numpy.ndarray of a shape (2,n) is
         used, it is assumed to contain x, y coordinates.
     ids : numpy.narray (default: None)
@@ -292,8 +292,8 @@ def _relative_neighborhood(coordinates, coplanar):
     ----------
     coordinates :  numpy.ndarray, geopandas.GeoSeries, geopandas.GeoDataFrame
         geometries containing locations to compute the delaunay triangulation.  If
-        a geopandas object with Point geoemtry is provided, the .geometry attribute
-        is used. If a numpy.ndarray with shapely geoemtry is used, then the
+        a geopandas object with Point geometry is provided, the .geometry attribute
+        is used. If a numpy.ndarray with shapely geometry is used, then the
         coordinates are extracted and used.  If a numpy.ndarray of a shape (2,n) is
         used, it is assumed to contain x, y coordinates.
     ids : numpy.narray (default: None)
@@ -352,8 +352,8 @@ def _voronoi(coordinates, coplanar, clip="bounding_box", rook=True):
     ---------
     coordinates :  numpy.ndarray, geopandas.GeoSeries, geopandas.GeoDataFrame
         geometries containing locations to compute the delaunay triangulation.  If
-        a geopandas object with Point geoemtry is provided, the .geometry attribute
-        is used. If a numpy.ndarray with shapely geoemtry is used, then the
+        a geopandas object with Point geometry is provided, the .geometry attribute
+        is used. If a numpy.ndarray with shapely geometry is used, then the
         coordinates are extracted and used.  If a numpy.ndarray of a shape (2,n) is
         used, it is assumed to contain x, y coordinates.
     ids : numpy.narray (default: None)
@@ -468,7 +468,7 @@ def _filter_gabriel(edges, coordinates):
     In contrast, when dij**2 < djk**2 + dji*2, k is outside of the circle.
 
     Therefore, it's sufficient to take each observation i, iterate over its
-    Delaunay neighbors j,k, and remove links whre dij**2 > djk**2 + dki**2
+    Delaunay neighbors j,k, and remove links where dij**2 > djk**2 + dki**2
     in order to construct the Gabriel graph.
     """
     edge_pointer = 0

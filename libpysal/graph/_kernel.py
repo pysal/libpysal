@@ -53,8 +53,8 @@ def _kernel(
     """
     Compute a kernel function over a distance matrix.
 
-    Paramters
-    ---------
+    Parameters
+    ----------
     coordinates : numpy.ndarray, geopandas.GeoSeries, geopandas.GeoDataFrame
         geometries over which to compute a kernel. If a geopandas.Geo* object
         is provided, the .geometry attribute is used. If a numpy.ndarray with
