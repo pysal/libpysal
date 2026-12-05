@@ -1,10 +1,38 @@
-files: "libpysal\/|docs\/|scripts\/"
+files: "^(libpysal|docs|scripts|\\.github)/|^pyproject\\.toml$"
 repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: "v6.0.0"
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: end-of-file-fixer
+        exclude: &data "^libpysal/examples/|/tests/data/|\\.(csv|dat|gal|gwt|txt|ctl|mtx|swm|wk1)$"
+      - id: mixed-line-ending
+        exclude: *data
+      - id: trailing-whitespace
+        exclude: *data
+
+  - repo: https://github.com/pre-commit/pygrep-hooks
+    rev: "v1.10.0"
+    hooks:
+      - id: rst-backticks
+      - id: rst-directive-colons
+      - id: rst-inline-touching-normal
+
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: "v0.16.10"
     hooks:
       - id: ruff-check
       - id: ruff-format
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: "v2.4.3"
+    hooks:
+      - id: codespell
+        exclude: "^libpysal/examples/(?!.*\\.py$)|/tests/data/"
 
 ci:
   autofix_prs: false
