@@ -1,5 +1,7 @@
 name: Tests
 
+permissions: {}
+
 on:
   push:
     branches: [main]
@@ -41,12 +43,13 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0 # Fetch all history for all branches and tags.
+          persist-credentials: false
 
       - name: Setup micromamba
-        uses: mamba-org/setup-micromamba@v3
+        uses: mamba-org/setup-micromamba@v3.2.1
         with:
           environment-file: ${{ matrix.environment-file }}
           micromamba-version: "latest"
@@ -84,4 +87,4 @@ jobs:
           --cov-report xml
 
       - name: Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@v7.1.1
