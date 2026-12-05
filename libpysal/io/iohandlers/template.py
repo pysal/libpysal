@@ -134,7 +134,7 @@ class TemplateReaderWriter(FileIO.FileIO):
         """The ``.write`` method of the 'foobar' template, receives an ``obj``.
 
         Parameters
-        ---------
+        ----------
         obj : str
             Some string.
 
