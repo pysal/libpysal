@@ -121,6 +121,11 @@ ignore_errors = true
 omit = ["libpysal/tests/*", "docs/conf.py"]
 
 [tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["libpysal"]
+addopts = ["-ra", "--strict-config", "--strict-markers"]
+xfail_strict = true
+log_level = "INFO"
 filterwarnings = [
     "ignore:The numba package is used",
     "ignore:numba cannot be imported",
