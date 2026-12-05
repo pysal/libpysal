@@ -271,8 +271,8 @@ def kernel(distances, bandwidth, kernel="gaussian", taper=True, decay=False):
         If callable, it should have the signature `(distances, bandwidth)`.
         If None, the 'identity' kernel is used.
     taper : bool (default: True)
-        Set kernel = 0 for all distances exceeding the bandwith. To
-        evaluate kernel beyond bandwith set taper=False.
+        Set kernel = 0 for all distances exceeding the bandwidth. To
+        evaluate kernel beyond bandwidth set taper=False.
     decay : bool (default: False)
         whether to calculate the kernel using the decay formulation.
         In the decay form, a kernel measures the distance decay in

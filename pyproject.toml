@@ -108,6 +108,14 @@ include = ["*.py", "*.ipynb"]
     "UP031",  # Use format specifiers instead of percent format
 ]
 
+[tool.codespell]
+skip = "*.svg,*.bib"
+# coo: scipy sparse format; vor: scipy Voronoi; ser: pandas Series; ans: answer;
+# contiguities: plural of contiguity
+ignore-words-list = "coo,vor,ser,ans,contiguities"
+# embedded notebook images; misspelled attribute in weights/spintW.py is a real bug, tracked separately
+ignore-regex = '"image/png": ".*"|\.tranform = '
+
 [tool.coverage.run]
 source = ["./libpysal"]
 

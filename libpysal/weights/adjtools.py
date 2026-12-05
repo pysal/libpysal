@@ -230,7 +230,7 @@ def adjlist_map(
 def filter_adjlist(adjlist, focal_col="focal", neighbor_col="neighbor"):
     """
     This dedupes an adjacency list by examining both (a,b)
-    and (b,a) when (a,b) is enountered. The removal is done
+    and (b,a) when (a,b) is encountered. The removal is done
     in order of the iteration order of the input adjacency list.
     So, if a special order of removal is desired, you need to
     sort the list before this function.
