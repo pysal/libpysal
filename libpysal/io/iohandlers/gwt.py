@@ -11,9 +11,9 @@ __all__ = ["GwtIO"]
 
 
 class unique_filter:
-    """(Util function) When a new instance is passed as an arugment to the
+    """(Util function) When a new instance is passed as an argument to the
     builtin filter it will remove duplicate entries without changing the
-    order of the list. Be sure to ceate a new instance everytime, unless
+    order of the list. Be sure to create a new instance every time, unless
     you want a global filter.
 
     Examples

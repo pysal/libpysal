@@ -133,7 +133,7 @@ class TemplateReaderWriter(FileIO.FileIO):
     def write(self, obj):
         """The ``.write`` method of the 'foobar' template, receives an ``obj``.
 
-        Paramters
+        Parameters
         ---------
         obj : str
             Some string.

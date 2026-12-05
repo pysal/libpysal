@@ -33,7 +33,7 @@ def ODW(Wo, Wd, transform="r", silence_warnings=True):
 
     Returns
     -------
-    ww           : spatial contiguity W object for assocations between flows
+    ww           : spatial contiguity W object for associations between flows
                  o*d x o*d spatial weight object amongst o*d flows between o
                  origins and d destinations
 
@@ -90,7 +90,7 @@ def netW(link_list, share="A", transform="r", **kwargs):
                   origin id and d is a destination id
     share       : string
                   denoting how to define the nodal relationship used to determine
-                  neighboring edges; defualt is 'A' for any shared nodes between two
+                  neighboring edges; default is 'A' for any shared nodes between two
                   network edges; options include: O a shared origin node; D a shared
                   destination node; OD; a shared origin or a shared destination node;
                   C a shared node that is the destination of the first edge and the
@@ -263,7 +263,7 @@ def mat2L(edge_matrix):
         raise AttributeError(
             "Matrix of network edges should be two dimensions"
             "with edge origins on one axis and edge destinations on the"
-            "second axis with non-zero matrix entires denoting an edge"
+            "second axis with non-zero matrix entries denoting an edge"
             "between and origin and destination"
         )
     edge_list = []
