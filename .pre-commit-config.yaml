@@ -7,5 +7,7 @@ repos:
       - id: ruff-format
 
 ci:
+  autofix_commit_msg: "style: pre-commit fixes"
+  autoupdate_commit_msg: "chore(deps): update pre-commit hooks"
   autofix_prs: false
   autoupdate_schedule: quarterly
