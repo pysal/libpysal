@@ -66,6 +66,31 @@ Bibtex entry:
 }
 ```
 
+## Acknowledgements
+
+PySAL began with code contributions by Luc Anselin and Serge Rey at the GeoDa Center
+for Geospatial Analysis and Computation at Arizona State University, and is now
+developed by a community of contributors with institutional support from the Center for
+Geospatial Sciences at San Diego State University. Everyone who has contributed code
+is listed in the
+[Contributors List](https://github.com/pysal/libpysal/graphs/contributors), and the
+core team is on the [PySAL team page](https://pysal.org/team/).
+
+PySAL development has been supported by the following:
+
+- Google Summer of Code 2016
+- National Science Foundation, New Approaches for Spatial Distribution Dynamics
+- National Science Foundation, CyberGIS Software Integration for Sustained Geospatial
+  Innovation
+- National Institute of Justice, Flexible Geospatial Visual Analytics and Simulation
+  Technologies to Enhance Criminal Justice Decision Support Systems
+- National Institutes of Health, Geospatial Factors and Impacts: Measurement and Use
+  (R01CA126858-02)
+- National Science Foundation, An Exploratory Space-Time Data Analysis Toolkit for
+  Spatial Social Science Research (0433132)
+- National Science Foundation, Hedonic Models of Location Decisions with Applications to
+  Geospatial Microdata (0852261)
+
 ## License information
 
 The package is licensed under BSD 3-Clause License (Copyright (c) 2007-, PySAL
