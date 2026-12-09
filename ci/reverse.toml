@@ -1,0 +1,71 @@
+# Configuration for reverse dependency testing (.github/workflows/reverse.yml).
+#
+# Packages to test = (conda-forge packages that depend on libpysal) - ignore + include.
+# Used by ci/reverse_deps.py; run `python ci/reverse_deps.py --help` for details.
+
+package = "libpysal"
+
+# Pass `-n auto` to pytest (adds pytest-xdist to the environment).
+parallel = false
+
+# Per-package time limit in minutes. A package that exceeds it counts as failed.
+timeout_minutes = 45
+
+# Reverse dependencies on conda-forge that are not tested (unmaintained, no test
+# suite in the package, or too heavy to run here).
+ignore = [
+    "autoesda",
+    "cenpy",
+    "fine",
+    "greedy",
+    "gwlearn",
+    "mesa-geo",
+    "neatnet",
+    "pysal",
+    "region",
+    "spatialml",
+    "spvcm",
+    "tigernet",
+]
+
+# Packages that use libpysal but do not depend on it on conda-forge.
+include = [
+    "mapclassify",
+]
+
+# Extra conda-forge packages for the environment, needed by downstream test
+# suites. These are installed, not tested.
+install = [
+    "astropy",
+    "bokeh",
+    "dask-geopandas",
+    "fast_hdbscan",
+    "geodatasets",
+    "h3-py",
+    "hdbscan",
+    "kdepy",
+    "matplotlib",
+    "neatnet", # imported by momepy tests
+    "numba",
+    "osmnx",
+    "pandarm",
+    "setuptools-scm",
+    "statsmodels",
+]
+
+# Packages allowed to fail without failing the job. Unlike the old action, a
+# package that errors during collection (pytest exit code 2) is a failure
+# unless it is listed here.
+[xfail]
+mgwr = "known failures, see #631"
+geosnap = "collection error: KeyError 'EPSG:4326'"
+livelike = "test data missing from the conda-forge package (almat.parquet)"
+
+# Per-package pytest -k expressions. Each expression applies only to its own
+# package. Remove an entry once a fixed release is on conda-forge.
+[deselect]
+# esda 2.10.0: Moran_Local plot tests (geopandas 1.2), test_topo image comparison.
+# Both also fail against released libpysal 4.15.1.
+esda = "not (TestMoranLocal and test_plot and not scatter) and not (test_topo and test_plots)"
+# spml 0.2.2: regex does not match the multi-line error message.
+spml = "not test_fit_with_strict_option"
