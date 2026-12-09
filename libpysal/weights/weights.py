@@ -1435,6 +1435,16 @@ class W:
         else:
             edge_kws = {"color": color}
 
+        if (
+            indexed_on is None
+            and len(gdf) == self.n
+            and not set(self.neighbors).issubset(gdf.index)
+        ):
+            # The ids of ``W`` are not labels of ``gdf`` (e.g. ``W`` ids are
+            # positions ``0..n-1`` while ``gdf`` has a non-default index), so
+            # label the rows of ``gdf`` with the ids of ``W``, row by row.
+            gdf = gdf.set_axis(self.id_order, axis=0)
+
         for idx, neighbors in self.neighbors.items():
             if idx in self.islands:
                 continue
