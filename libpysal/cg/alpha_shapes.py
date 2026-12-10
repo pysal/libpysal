@@ -382,7 +382,7 @@ def _alpha_geoms(alpha, triangles, radii, xys):
 
 
 @requires("geopandas", "shapely")
-def alpha_shape(xys, alpha):
+def alpha_shape(xys, alpha, **kwargs):
     """Alpha-shape delineation (Edelsbrunner, Kirkpatrick & Seidel, 1983)
     from a collection of points
 
@@ -392,6 +392,9 @@ def alpha_shape(xys, alpha):
         (N, 2) array with one point per row and coordinates structured as X and Y
     alpha : float
         Alpha value to delineate the alpha-shape
+    **kwargs : dict
+        Additional keyword arguments passed to :class:`scipy.spatial.Delaunay`,
+        such as ``qhull_options``.
 
     Returns
     -------
@@ -426,7 +429,7 @@ def alpha_shape(xys, alpha):
         from shapely import ops
 
         return ops.unary_union([geom.Point(xy) for xy in xys]).convex_hull.buffer(0)
-    triangulation = spat.Delaunay(xys)
+    triangulation = spat.Delaunay(xys, **kwargs)
     triangles = xys[triangulation.simplices]
     a_pts = triangles[:, 0, :]
     b_pts = triangles[:, 1, :]
@@ -463,7 +466,7 @@ def _valid_hull(geoms, points):
 
 @requires("geopandas", "shapely")
 def alpha_shape_auto(
-    xys, step=1, verbose=False, return_radius=False, return_circles=False
+    xys, step=1, verbose=False, return_radius=False, return_circles=False, **kwargs
 ):
     """Computation of alpha-shape delineation with automated selection of alpha.
 
@@ -488,6 +491,14 @@ def alpha_shape_auto(
     verbose : Boolean
         [Optional. Default=False] If True, it prints alpha values
         being tried at every step.
+    return_radius : bool, default=False
+        If True, also return the radius of the tightest alpha-shape polygon.
+    return_circles : bool, default=False
+        If True, also return the centers of the bounding circles (implies
+        ``return_radius=True``).
+    **kwargs : dict
+        Additional keyword arguments passed to :class:`scipy.spatial.Delaunay`,
+        such as ``qhull_options``.
 
     Returns
     -------
@@ -543,7 +554,7 @@ def alpha_shape_auto(
                 return [alpha_shape, radius, circles]
             return [alpha_shape, radius]
         return alpha_shape
-    triangulation = spat.Delaunay(xys)
+    triangulation = spat.Delaunay(xys, **kwargs)
     triangles = xys[triangulation.simplices]
     a_pts = triangles[:, 0, :]
     b_pts = triangles[:, 1, :]
@@ -554,12 +565,24 @@ def alpha_shape_auto(
     radii_sorted_i = radii.argsort()
     triangles = triangulation.simplices[radii_sorted_i][::-1]
     radii = radii[radii_sorted_i][::-1]
-    geoms_prev = _alpha_geoms((1 / radii.max()) - EPS, triangles, radii, xys)
+    geoms_prev = (
+        _alpha_geoms((1 / radii.max()) - EPS, triangles, radii, xys)
+        if radii.max() > 0
+        else None
+    )
+    if geoms_prev is None or geoms_prev.empty:
+        empty_poly = geom.Polygon([])
+        if return_radius:
+            return [empty_poly, 0, []] if return_circles else [empty_poly, 0]
+        return empty_poly
     points = shapely.points(xys)
+    radi_prev = radii[0]
     if verbose:
         print(f"Step set to {step}")
     for i in range(0, len(radii), step):
         radi = radii[i]
+        if radi == 0:
+            break
         alpha = (1 / radi) - EPS
         if verbose:
             print(f"{(i + 1) / radii.shape[0]:.2f}% | Trying a = {alpha:f}")
