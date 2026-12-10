@@ -69,3 +69,6 @@ livelike = "test data missing from the conda-forge package (almat.parquet)"
 esda = "not (TestMoranLocal and test_plot and not scatter) and not (test_topo and test_plots)"
 # spml 0.2.2: regex does not match the multi-line error message.
 spml = "not test_fit_with_strict_option"
+# momepy 1.0.0: remove_false_nodes output order differs under GEOS 3.15
+# (passes on 3.14.1, fails on 3.15.1); not libpysal-related.
+momepy = "not test_remove_false_nodes"
