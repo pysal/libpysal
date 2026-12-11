@@ -193,7 +193,7 @@ class DataTable(fileio.FileIO):
             cols = None
         elif len(key) > 2:
             raise TypeError(
-                "DataTables support two dimmensional slicing, "
+                "DataTables support two dimensional slicing, "
                 f"{len(key)} d slices provided."
             )
         elif len(key) == 2:

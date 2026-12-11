@@ -105,7 +105,7 @@ class SetOpsMixin:
     def union(self, right):
         """
         Provide the union of two Graph objects,
-        collecing all links that are in either graph.
+        collecting all links that are in either graph.
         """
         from .base import Graph
 
@@ -166,7 +166,7 @@ class SetOpsMixin:
 
     def equals(self, right):
         """
-        Check that two graphs are identical. This reqiures them to have
+        Check that two graphs are identical. This requires them to have
         1. the same edge labels and node labels
         2. in the same order
         3. with the same weights
