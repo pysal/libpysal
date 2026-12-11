@@ -6,8 +6,8 @@ in this repository. Configuration lives in ci/reverse.toml.
 Two steps, run by .github/workflows/reverse.yml:
 
     python ci/reverse_deps.py plan --out-dir DIR
-        Ask conda-forge which packages depend on libpysal, apply the
-        ignore/include lists and write DIR/environment.yaml and DIR/packages.txt.
+        Check the configuration and write DIR/environment.yaml and
+        DIR/packages.txt from the packages listed in ci/reverse.toml.
 
     python ci/reverse_deps.py test --packages DIR/packages.txt
         Run each package's installed test suite with pytest --pyargs and sort
@@ -21,9 +21,7 @@ packages are installed.
 from __future__ import annotations
 
 import argparse
-import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -48,8 +46,7 @@ EXIT_MEANING = {
 def load_config(path: Path) -> dict:
     with path.open("rb") as f:
         cfg = tomllib.load(f)
-    cfg.setdefault("ignore", [])
-    cfg.setdefault("include", [])
+    cfg.setdefault("packages", [])
     cfg.setdefault("install", [])
     cfg.setdefault("xfail", {})
     cfg.setdefault("deselect", {})
@@ -61,39 +58,15 @@ def load_config(path: Path) -> dict:
 # --------------------------------------------------------------------------- plan
 
 
-def mamba_exe() -> str:
-    # setup-micromamba exports MAMBA_EXE; fall back to whatever is on PATH.
-    for candidate in (os.environ.get("MAMBA_EXE"), "micromamba", "mamba", "conda"):
-        if candidate and shutil.which(candidate):
-            return candidate
-    sys.exit("No micromamba, mamba or conda executable found.")
-
-
-def reverse_dependencies(package: str) -> set[str]:
-    """Names of conda-forge packages that have ever depended on `package`."""
-    out = subprocess.run(
-        [mamba_exe(), "repoquery", "whoneeds", package, "-c", "conda-forge", "--json"],
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    pkgs = json.loads(out)["result"]["pkgs"]
-    return {p["name"] for p in pkgs} - {package}
-
-
 def plan(args: argparse.Namespace) -> int:
     cfg = load_config(args.config)
-    found = reverse_dependencies(cfg["package"])
-
-    stale_ignore = sorted(set(cfg["ignore"]) - found)
-    if stale_ignore:
-        print(f"note: ignored but no longer a reverse dependency: {stale_ignore}")
-
-    packages = sorted((found - set(cfg["ignore"])) | set(cfg["include"]))
+    packages = sorted(set(cfg["packages"]))
+    if not packages:
+        sys.exit("No packages listed in the configuration.")
 
     unknown = sorted((set(cfg["xfail"]) | set(cfg["deselect"])) - set(packages))
     if unknown:
-        print(f"note: [xfail]/[deselect] entries for untested packages: {unknown}")
+        sys.exit(f"[xfail]/[deselect] entries for packages not tested: {unknown}")
 
     deps = ["pytest"]
     if cfg["parallel"]:
@@ -109,7 +82,7 @@ def plan(args: argparse.Namespace) -> int:
     (out_dir / "environment.yaml").write_text(env_yaml)
     (out_dir / "packages.txt").write_text("".join(f"{p}\n" for p in packages))
 
-    print(f"{len(found)} reverse dependencies on conda-forge; testing {len(packages)}:")
+    print(f"Testing {len(packages)} packages:")
     print("  " + ", ".join(packages))
     print(f"\nWrote {out_dir / 'environment.yaml'}:\n{env_yaml}")
     return 0

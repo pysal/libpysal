@@ -43,7 +43,7 @@ jobs:
           create-args: python=3.14
           micromamba-version: "latest"
 
-      - name: Resolve reverse dependencies
+      - name: Write reverse dependency environment
         run: python ci/reverse_deps.py plan --out-dir "$RUNNER_TEMP/reverse"
 
       - name: Install reverse dependencies
