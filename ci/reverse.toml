@@ -1,0 +1,74 @@
+# Configuration for reverse dependency testing (.github/workflows/reverse.yml).
+#
+# The downstream packages to test are listed explicitly under `packages`.
+# Used by ci/reverse_deps.py; run `python ci/reverse_deps.py --help` for details.
+
+package = "libpysal"
+
+# Pass `-n auto` to pytest (adds pytest-xdist to the environment).
+parallel = false
+
+# Per-package time limit in minutes. A package that exceeds it counts as failed.
+timeout_minutes = 45
+
+# Downstream packages whose installed test suites are run against libpysal
+# main: the PySAL federation plus other packages built on libpysal. Each is
+# installed from conda-forge and run with `pytest --pyargs <package>`.
+packages = [
+    "esda",
+    "geosnap",
+    "giddy",
+    "inequality",
+    "mapclassify",
+    "mgwr",
+    "momepy",
+    "neatnet",
+    "pointpats",
+    "segregation",
+    "spaghetti",
+    "spglm",
+    "spint",
+    "splot",
+    "spml",
+    "spopt",
+    "spreg",
+    "tobler",
+]
+
+# Extra conda-forge packages for the environment, needed by downstream test
+# suites. These are installed, not tested.
+install = [
+    "astropy",
+    "bokeh",
+    "dask-geopandas",
+    "fast_hdbscan",
+    "geodatasets",
+    "h3-py",
+    "hdbscan",
+    "kdepy",
+    "matplotlib",
+    "numba",
+    "osmnx",
+    "pandarm",
+    "setuptools-scm",
+    "statsmodels",
+]
+
+# Packages allowed to fail without failing the job. Unlike the old action, a
+# package that errors during collection (pytest exit code 2) is a failure
+# unless it is listed here.
+[xfail]
+mgwr = "known failures, see #631"
+geosnap = "collection error: KeyError 'EPSG:4326'"
+
+# Per-package pytest -k expressions. Each expression applies only to its own
+# package. Remove an entry once a fixed release is on conda-forge.
+[deselect]
+# esda 2.10.0: Moran_Local plot tests (geopandas 1.2), test_topo image comparison.
+# Both also fail against released libpysal 4.15.1.
+esda = "not (TestMoranLocal and test_plot and not scatter) and not (test_topo and test_plots)"
+# spml 0.2.2: regex does not match the multi-line error message.
+spml = "not test_fit_with_strict_option"
+# momepy 1.0.0: remove_false_nodes output order differs under GEOS 3.15
+# (passes on 3.14.1, fails on 3.15.1); not libpysal-related.
+momepy = "not test_remove_false_nodes"

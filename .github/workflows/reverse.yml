@@ -5,69 +5,63 @@ permissions: {}
 on:
   push:
     branches: [main]
+  pull_request:
+    # Only when the reverse dependency setup itself changes.
+    paths:
+      - .github/workflows/reverse.yml
+      - ci/reverse.toml
+      - ci/reverse_deps.py
   schedule:
     - cron: "0 0 * * 1,4"
   workflow_dispatch:
     inputs:
-      version:
-        description: Manual reverse dependency testing
-        default: test
+      only:
+        description: Space-separated packages to test (default all)
+        default: ""
         required: false
 
 jobs:
   reverse_dependencies:
     name: Reverse dependency testing
     runs-on: ubuntu-latest
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: bash -l {0}
+
     steps:
-      - uses: actions/checkout@v7.0.1
+      - name: Checkout repo
+        uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 0 # setuptools-scm needs tags to version libpysal
           persist-credentials: false
 
-      - uses: scientific-python/reverse-dependency-testing-action@main
+      - name: Setup micromamba
+        uses: mamba-org/setup-micromamba@v3.2.1
         with:
-          package_name: libpysal
-          python_version: 3.14
-          ignore: >-
-            fine
-            tigernet
-            cenpy
-            autoesda
-            region
-            greedy
-            pysal
-            mesa-geo
-            spvcm
-            neatnet
-            gwlearn
-            spatialml
-          include: >-
-            mapclassify
-          install: >-
-            setuptools-scm
-            h3-py
-            hdbscan
-            pandarm
-            astropy
-            geodatasets
-            bokeh
-            dask-geopandas
-            kdepy
-            matplotlib
-            statsmodels
-            osmnx
-            fast_hdbscan
-            numba
-          installation_command: >-
-            git config --global --add safe.directory /github/workspace;
-            pip install 'pulp<4' --force-reinstall;
-            pip install -e .;
-            python -c 'import libpysal; libpysal.examples.fetch_all()';
-          fail_on_failure: true
-          xfail: >-
-            mgwr
-            tobler
-            geosnap
-            pointpats
-          verbose: true
-          parallel: false
+          environment-name: reverse
+          create-args: python=3.14
+          micromamba-version: "latest"
+
+      - name: Write reverse dependency environment
+        run: python ci/reverse_deps.py plan --out-dir "$RUNNER_TEMP/reverse"
+
+      - name: Install reverse dependencies
+        run: micromamba install -y -n reverse -f "$RUNNER_TEMP/reverse/environment.yaml"
+
+      - name: Install libpysal
+        run: |
+          pip install 'pulp<4' --force-reinstall
+          pip install -e .
+          python -c 'import libpysal; libpysal.examples.fetch_all()'
+
+      - name: Environment
+        run: micromamba list
+
+      - name: Test reverse dependencies
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          python ci/reverse_deps.py test \
+            --packages "$RUNNER_TEMP/reverse/packages.txt" \
+            ${ONLY:+--only $ONLY}
