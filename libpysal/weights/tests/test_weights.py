@@ -9,7 +9,7 @@ import scipy.sparse
 from ... import examples
 from ...io.fileio import FileIO
 from .. import util
-from ..contiguity import Rook
+from ..contiguity import Queen, Rook
 from ..distance import KNN
 from ..util import WSP2W, lat2W
 from ..weights import WSP, W, _LabelEncoder
@@ -407,6 +407,15 @@ class TestW:
         df = geopandas.read_file(examples.get_path("10740.shp"))
         f, ax = self.w.plot(df)
         assert len(ax.collections) == 1
+
+    def test_plot_non_default_index(self):
+        pytest.importorskip("matplotlib")
+        df = geopandas.read_file(examples.get_path("10740.shp"))
+        w = Queen.from_dataframe(df, use_index=False)
+        _, ax_default = w.plot(df)
+        shifted = df.set_index(df.index + 100)
+        _, ax_shifted = w.plot(shifted)
+        assert len(ax_shifted.lines) == len(ax_default.lines)
 
     def test_to_sparse(self):
         sparse = self.w_islands.to_sparse()
