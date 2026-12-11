@@ -181,8 +181,54 @@ def run_package(package: str, cfg: dict, workdir: Path) -> Result:
     return Result(package, code, elapsed)
 
 
-def summarize(results: list[Result], cfg: dict) -> str:
-    order = ["failed", "xpassed", "xfailed", "no tests", "passed"]
+STATUS_ORDER = ["failed", "xpassed", "xfailed", "no tests", "passed"]
+
+
+def sorted_results(results: list[Result]) -> list[Result]:
+    return sorted(results, key=lambda r: (STATUS_ORDER.index(r.status), r.package))
+
+
+def full_detail(r: Result, cfg: dict) -> str:
+    detail = r.detail
+    if r.status in ("xfailed", "xpassed"):
+        detail += f"; xfail: {cfg['xfail'][r.package]}"
+    if r.package in cfg["deselect"]:
+        detail += "; has deselected tests"
+    return detail
+
+
+def summary_text(results: list[Result], cfg: dict) -> str:
+    """Plain-text summary for the CI log, which does not render markdown."""
+    rows = [
+        (r.package, r.status, f"{r.seconds / 60:.1f} min", full_detail(r, cfg))
+        for r in sorted_results(results)
+    ]
+    header = ("PACKAGE", "RESULT", "TIME", "DETAIL")
+    widths = [max(len(row[i]) for row in [header, *rows]) for i in range(3)]
+
+    def fmt(row: tuple[str, str, str, str]) -> str:
+        cells = [cell.ljust(w) for cell, w in zip(row[:3], widths, strict=True)]
+        return "  ".join([*cells, row[3]]).rstrip()
+
+    lines = [
+        f"Reverse dependency tests for {cfg['package']}",
+        "",
+        fmt(header),
+        fmt(tuple("-" * len(h) for h in header)),
+        *(fmt(row) for row in rows),
+    ]
+    counts = {s: sum(r.status == s for r in results) for s in STATUS_ORDER}
+    lines += ["", ", ".join(f"{n} {s}" for s, n in counts.items() if n)]
+    xpassed = [r.package for r in results if r.status == "xpassed"]
+    if xpassed:
+        lines.append(
+            f"Passed but listed under [xfail], consider removing: {', '.join(xpassed)}"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def summary_markdown(results: list[Result], cfg: dict) -> str:
+    """Markdown summary for the job summary page ($GITHUB_STEP_SUMMARY)."""
     icon = {
         "failed": "❌",
         "xpassed": "⚠️",
@@ -196,14 +242,9 @@ def summarize(results: list[Result], cfg: dict) -> str:
         "| | Package | Result | Detail | Time |",
         "|---|---|---|---|---|",
     ]
-    for r in sorted(results, key=lambda r: (order.index(r.status), r.package)):
-        detail = r.detail
-        if r.status in ("xfailed", "xpassed"):
-            detail += f"; xfail: {cfg['xfail'][r.package]}"
-        if r.package in cfg["deselect"]:
-            detail += "; has deselected tests"
+    for r in sorted_results(results):
         lines.append(
-            f"| {icon[r.status]} | {r.package} | {r.status} | {detail} "
+            f"| {icon[r.status]} | {r.package} | {r.status} | {full_detail(r, cfg)} "
             f"| {r.seconds / 60:.1f} min |"
         )
     xpassed = [r.package for r in results if r.status == "xpassed"]
@@ -234,11 +275,11 @@ def test(args: argparse.Namespace) -> int:
             )
             results.append(r)
 
-    summary = summarize(results, cfg)
-    print("\n" + summary)
+    print("\n" + summary_text(results, cfg))
     if step_summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(step_summary, "a") as f:
-            f.write(summary)
+            f.write(summary_markdown(results, cfg))
+        print("Markdown summary written to the job summary page.")
 
     failed = [r.package for r in results if r.status == "failed"]
     if failed:
