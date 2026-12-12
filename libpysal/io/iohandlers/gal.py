@@ -19,7 +19,7 @@ class GalIO(fileio.FileIO):
     def __init__(self, *args, **kwargs):
         self._typ = str
         fileio.FileIO.__init__(self, *args, **kwargs)
-        self.file = open(self.dataPath, self.mode, encoding="utf-8")
+        self.file = open(self.dataPath, self.mode)
 
     def read(self, n=-1, sparse=False):  # noqa: ARG002
         """Read in a ``.gal`` file.

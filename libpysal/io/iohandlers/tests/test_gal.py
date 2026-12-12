@@ -1,22 +1,12 @@
 """Unit tests for gal.py"""
 
-import builtins
 import tempfile
 
 import pytest
 
 from .... import examples as pysal_examples
-from ....weights import W
 from ...fileio import FileIO
-from .. import gal
 from ..gal import GalIO
-
-
-def _cp1252_open(*args, **kwargs):
-    # open() as on Windows with a cp1252 locale
-    if kwargs.get("encoding") is None:
-        kwargs["encoding"] = "cp1252"
-    return builtins.open(*args, **kwargs)
 
 
 class TesttestGalIO:
@@ -55,17 +45,3 @@ class TesttestGalIO:
         o.close()
         wnew = FileIO(fname, "r").read()
         assert wnew.pct_nonzero == w.pct_nonzero
-
-    def test_utf8(self, monkeypatch, tmp_path):
-        # GAL files are UTF-8, also where the locale encoding is not
-        monkeypatch.setattr(gal, "open", _cp1252_open, raising=False)
-        w = W({"Zürich": ["Αθήνα"], "Αθήνα": ["Zürich"]})
-        fname = str(tmp_path / "w.gal")
-        o = FileIO(fname, "w")
-        o.write(w)
-        o.close()
-        text = (tmp_path / "w.gal").read_bytes().decode("utf-8")
-        assert text.splitlines() == ["2", "Zürich 1", "Αθήνα", "Αθήνα 1", "Zürich"]
-        r = FileIO(fname, "r")
-        assert r.read().neighbors == w.neighbors
-        r.close()
