@@ -1,9 +1,12 @@
 # ruff: noqa: N815
 
+import geopandas
 import numpy as np
+import pandas as pd
 import pytest
 
 from ... import examples as pysal_examples
+from ...graph import Graph
 from ...io import geotable as pdio
 from ...io.fileio import FileIO
 from .. import contiguity as c
@@ -109,13 +112,54 @@ class ContiguityMixin:
 
     @pytest.mark.network
     def test_from_geodataframe_order(self):
-        import geopandas
-
         south = geopandas.read_file(pysal_examples.get_path("south.shp"))
         expected = south.FIPS.iloc[:5].tolist()
         for ids_ in ("FIPS", south.FIPS):
             w = self.cls.from_dataframe(south, ids=ids_)
             assert w.id_order[:5] == expected
+
+    @pytest.mark.parametrize("ids_type", [list, np.array, pd.Series])
+    @pytest.mark.parametrize("constructor", ["init", "from_iterable"])
+    def test_ids_preserve_input_order(self, constructor, ids_type):
+        # gh-284: rows of W need to follow the input, not the sorted ids
+        ids = [f"id_{i}" for i in reversed(range(len(self.polygons)))]
+        build = self.cls if constructor == "init" else self.cls.from_iterable
+        expected = self.cls(self.polygons).sparse.toarray()
+
+        w = build(self.polygons, ids=ids_type(ids))
+        assert w.id_order == ids
+        assert w.id_order_set
+        np.testing.assert_array_equal(w.sparse.toarray(), expected)
+        np.testing.assert_array_equal(Graph.from_W(w).sparse.toarray(), expected)
+
+    def test_from_shapefile_preserves_input_order(self, tmp_path):
+        # gh-284
+        path = tmp_path / "reversed.shp"
+        geopandas.read_file(self.polygon_path).iloc[::-1].to_file(path)
+        ids = util.get_ids(str(path), self.idVariable)
+        assert ids != sorted(ids)
+
+        expected = self.cls.from_shapefile(str(path)).sparse.toarray()
+        w = self.cls.from_shapefile(str(path), idVariable=self.idVariable)
+        assert w.id_order == ids
+        np.testing.assert_array_equal(w.sparse.toarray(), expected)
+
+        wsp = self.cls.from_shapefile(
+            str(path), idVariable=self.idVariable, sparse=True
+        )
+        assert wsp.id_order == ids
+        np.testing.assert_array_equal(wsp.sparse.toarray(), expected)
+
+    def test_explicit_id_order_takes_precedence(self):
+        ids = list(reversed(range(len(self.polygons))))
+        w = self.cls(self.polygons, ids=ids, id_order=sorted(ids))
+        assert w.id_order == sorted(ids)
+
+    def test_ids_wrong_length(self):
+        n = len(self.polygons)
+        for ids in (range(n - 1), range(n + 1)):
+            with pytest.raises(ValueError, match="length of `ids`"):
+                self.cls(self.polygons, ids=ids)
 
     def test_from_xarray(self):
         pytest.importorskip("xarray")
@@ -162,8 +206,6 @@ class TestQueen(ContiguityMixin):
         }
 
     def test_linestrings(self):
-        import geopandas
-
         eberly = geopandas.read_file(pysal_examples.get_path("eberly_net.shp")).iloc[
             0:8
         ]
