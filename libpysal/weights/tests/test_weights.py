@@ -351,6 +351,54 @@ class TestW:
         w.transform = "r"
         assert w.weights[0] == [0.5, 0.5]
 
+    @pytest.mark.parametrize("previous", ["B", "R", "V"])
+    def test_double_standardization_uses_original_weights(self, previous):
+        neighbors = {0: [1], 1: [0, 2], 2: [1]}
+        weights = {0: [2.0], 1: [2.0, 3.0], 2: [3.0]}
+        w = W(neighbors, weights)
+        original_sum = w.s0
+        expected = w.sparse.toarray() / original_sum
+
+        w.transform = previous
+        assert w.s0 != original_sum
+        w.transform = "D"
+
+        assert w.s0 == pytest.approx(1.0)
+        np.testing.assert_allclose(w.sparse.toarray(), expected)
+
+    @pytest.mark.parametrize("weight", [2**62, 1e-315, np.float32(3e38)])
+    def test_double_standardization_extreme_weights(self, weight):
+        w = W({0: [1], 1: [0]}, {0: [weight], 1: [weight]})
+        w.transform = "B"
+        w.transform = "D"
+        np.testing.assert_array_equal(w.sparse.toarray(), [[0, 0.5], [0.5, 0]])
+        assert w.s0 == 1.0
+
+    @pytest.mark.parametrize("values", [(0, 0), (1, -1), (1, np.nan)])
+    def test_invalid_double_standardization_preserves_transform(self, values):
+        w = W({0: [1], 1: [0]}, {0: [values[0]], 1: [values[1]]})
+        w.transform = "B"
+        before = w.sparse.toarray()
+        assert w.s0 == 2
+        with pytest.raises(ValueError, match="finite nonzero sum"):
+            w.transform = "D"
+        assert w.transform == "B"
+        assert w.weights == {0: [1.0], 1: [1.0]}
+        np.testing.assert_array_equal(w.sparse.toarray(), before)
+        assert w.s0 == 2
+        assert "D" not in w.transformations
+
+    def test_double_standardization_unrepresentable_ratio(self):
+        w = W({0: [1, 2], 1: [0], 2: [0]}, {0: [1.0, -1.0], 1: [1e-310], 2: [0.0]})
+        w.transform = "B"
+        before = w.sparse
+        with pytest.raises(ValueError, match="nonfinite weights"):
+            w.transform = "D"
+        assert w.transform == "B"
+        assert w.sparse is before
+        assert w.s0 == 4
+        assert "D" not in w.transformations
+
     def test_shimbel(self):
         d = {
             0: [-1, 1, 2, 1, 2, 3, 2, 3, 4],

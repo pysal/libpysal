@@ -1082,7 +1082,8 @@ class W:
 
             * **B** -- Binary
             * **R** -- Row-standardization (global sum :math:`=n`)
-            * **D** -- Double-standardization (global sum :math:`=1`)
+            * **D** -- Double-standardization (global sum :math:`=1`). The original
+              weights must have a finite, nonzero sum.
             * **V** -- Variance stabilizing
             * **O** -- Restore original transformation (from instantiation)
 
@@ -1108,6 +1109,22 @@ class W:
         [1.0, 1.0]
         """
         value = value.upper()
+        if value == "D" and value not in self.transformations:
+            # Validate before changing the active transform or any cached values.
+            original = self.transformations["O"]
+            total = math.fsum(w for row in original.values() for w in row)
+            if not math.isfinite(total) or total == 0:
+                raise ValueError(
+                    "Double standardization requires a finite nonzero sum."
+                )
+            normalized = {
+                i: [float(w) / total for w in row] for i, row in original.items()
+            }
+            # Signed weights can nearly cancel, leaving a finite denominator
+            # too small to represent the individual ratios.
+            if any(not math.isfinite(w) for row in normalized.values() for w in row):
+                raise ValueError("Double standardization produced nonfinite weights.")
+            self.transformations[value] = normalized
         self._transform = value
         if value in self.transformations:
             self.weights = self.transformations[value]
@@ -1123,21 +1140,6 @@ class W:
                     if row_sum == 0.0 and not self.silence_warnings:
                         print(("WARNING: ", i, " is an island (no neighbors)"))
                     weights[i] = [wij / row_sum for wij in wijs]
-                weights = weights
-                self.transformations[value] = weights
-                self.weights = weights
-                self._reset()
-            elif value == "D":
-                # doubly-standardized weights
-                # update current chars before doing global sum
-                self._reset()
-                s0 = self.s0
-                ws = 1.0 / s0
-                weights = {}
-                self.weights = self.transformations["O"]
-                for i in self.weights:
-                    wijs = self.weights[i]
-                    weights[i] = [wij * ws for wij in wijs]
                 weights = weights
                 self.transformations[value] = weights
                 self.weights = weights
