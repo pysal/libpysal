@@ -14,7 +14,7 @@ def _read_gal(path):
     dict
         neighbors dict
     """
-    with open(path) as file:
+    with open(path, encoding="utf-8") as file:
         neighbors = {}
 
         # handle case where more than n is specified in first line
@@ -49,7 +49,7 @@ def _to_gal(graph_obj, path):
     """
     grouper = graph_obj._adjacency.groupby(level=0, sort=False)
 
-    with open(path, "w") as file:
+    with open(path, "w", encoding="utf-8") as file:
         file.write(f"{graph_obj.n}\n")
 
         for ix, chunk in grouper:

@@ -2531,7 +2531,7 @@ class Graph(SetOpsMixin):
     def to_gal(self, path):
         """Save Graph to a GAL file
 
-        Graph is serialized to the GAL file format.
+        Graph is serialized to the GAL file format. The file is written as UTF-8.
 
         Parameters
         ----------
@@ -3156,8 +3156,8 @@ def read_parquet(path, **kwargs):
 def read_gal(path):
     """Read Graph from a GAL file
 
-    The reader tries to infer the dtype of IDs. In case of unsuccessful
-    casting to int, it will fall back to string.
+    The file is read as UTF-8. The reader tries to infer the dtype of IDs. In
+    case of unsuccessful casting to int, it will fall back to string.
 
     Parameters
     ----------

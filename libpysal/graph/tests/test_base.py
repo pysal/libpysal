@@ -1,3 +1,4 @@
+import builtins
 import os
 import string
 import tempfile
@@ -10,6 +11,14 @@ import pytest
 from scipy import sparse
 
 from libpysal import graph, weights
+from libpysal.graph.io import _gal
+
+
+def _cp1252_open(*args, **kwargs):
+    # open() as on Windows with a cp1252 locale
+    if kwargs.get("encoding") is None:
+        kwargs["encoding"] = "cp1252"
+    return builtins.open(*args, **kwargs)
 
 
 @pytest.mark.network
@@ -1279,6 +1288,23 @@ class TestBase:
             self.g_str.to_gwt(path)
             g_str = graph.read_gwt(path)
             assert self.g_str == g_str
+
+    def test_gal_utf8(self, monkeypatch):
+        # GAL files are UTF-8, also where the locale encoding is not
+        monkeypatch.setattr(_gal, "open", _cp1252_open, raising=False)
+        g = graph.Graph.from_dicts({"Zürich": ["Αθήνα"], "Αθήνα": ["Zürich"]})
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = os.path.join(tmpdir, "g.gal")
+            g.to_gal(path)
+            with open(path, "rb") as f:
+                text = f.read().decode("utf-8")
+            assert text.splitlines() == ["2", "Zürich 1", "Αθήνα", "Αθήνα 1", "Zürich"]
+            assert graph.read_gal(path) == g
+
+            path = os.path.join(tmpdir, "utf8.gal")
+            with open(path, "wb") as f:
+                f.write("2\nZürich 1\nSão\nSão 1\nZürich\n".encode())
+            assert sorted(graph.read_gal(path).unique_ids) == ["São", "Zürich"]
 
     def test_getitem(self):
         expected = pd.Series(
