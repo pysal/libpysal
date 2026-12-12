@@ -1715,24 +1715,15 @@ class Polygon(Geometry):
         Points falling exactly on polygon edges may yield unpredictable results.
         """
 
-        searching = True
-
-        for ring in self._hole_rings:
-            if ring.contains_point(point):
-                contains = False
-                searching = False
-                break
-
-        if searching:
-            for ring in self._part_rings:
-                if ring.contains_point(point):
-                    contains = True
-                    searching = False
-                    break
-            if searching:
-                contains = False
-
-        return contains
+        # Each hole lies inside a part, so a point is in the polygon when more
+        # part rings than hole rings contain it. Simply returning ``False`` for
+        # any hole containing the point misses parts nested inside holes
+        # (e.g. an island inside a lake).
+        n_parts = sum(1 for ring in self._part_rings if ring.contains_point(point))
+        if not n_parts:
+            return False
+        n_holes = sum(1 for ring in self._hole_rings if ring.contains_point(point))
+        return n_parts > n_holes
 
 
 class Rectangle(Geometry):
