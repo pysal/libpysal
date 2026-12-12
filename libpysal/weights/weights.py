@@ -1129,12 +1129,11 @@ class W:
                 self._reset()
             elif value == "D":
                 # doubly-standardized weights
-                # update current chars before doing global sum
-                self._reset()
-                s0 = self.s0
-                ws = 1.0 / s0
-                weights = {}
+                # Compute the global sum on the original weights.
                 self.weights = self.transformations["O"]
+                self._reset()
+                ws = 1.0 / self.s0
+                weights = {}
                 for i in self.weights:
                     wijs = self.weights[i]
                     weights[i] = [wij * ws for wij in wijs]

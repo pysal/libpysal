@@ -351,6 +351,21 @@ class TestW:
         w.transform = "r"
         assert w.weights[0] == [0.5, 0.5]
 
+    @pytest.mark.parametrize("previous", ["B", "R", "V"])
+    def test_double_standardization_uses_original_weights(self, previous):
+        neighbors = {0: [1], 1: [0, 2], 2: [1]}
+        weights = {0: [2.0], 1: [2.0, 3.0], 2: [3.0]}
+        w = W(neighbors, weights)
+        original_sum = w.s0
+        expected = w.sparse.toarray() / original_sum
+
+        w.transform = previous
+        assert w.s0 != original_sum
+        w.transform = "D"
+
+        assert w.s0 == pytest.approx(1.0)
+        np.testing.assert_allclose(w.sparse.toarray(), expected)
+
     def test_shimbel(self):
         d = {
             0: [-1, 1, 2, 1, 2, 3, 2, 3, 4],
