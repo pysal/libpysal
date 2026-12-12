@@ -1306,6 +1306,23 @@ class TestBase:
                 f.write("2\nZürich 1\nSão\nSão 1\nZürich\n".encode())
             assert sorted(graph.read_gal(path).unique_ids) == ["São", "Zürich"]
 
+    def test_gal_encoding(self):
+        g = graph.Graph.from_dicts({"Zürich": ["Αθήνα"], "Αθήνα": ["Zürich"]})
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = os.path.join(tmpdir, "g.gal")
+            g.to_gal(path, encoding="utf-16")
+            with open(path, "rb") as f:
+                text = f.read().decode("utf-16")
+            assert text.splitlines() == ["2", "Zürich 1", "Αθήνα", "Αθήνα 1", "Zürich"]
+            assert graph.read_gal(path, encoding="utf-16") == g
+
+            # e.g. a file written with a Windows locale encoding
+            path = os.path.join(tmpdir, "cp1252.gal")
+            with open(path, "wb") as f:
+                f.write("2\nZürich 1\nSão\nSão 1\nZürich\n".encode("cp1252"))
+            ids = graph.read_gal(path, encoding="cp1252").unique_ids
+            assert sorted(ids) == ["São", "Zürich"]
+
     def test_getitem(self):
         expected = pd.Series(
             [1, 0.5, 0.5],
