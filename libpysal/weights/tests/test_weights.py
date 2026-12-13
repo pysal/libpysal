@@ -262,6 +262,39 @@ class TestW:
         w = W(neighbors={"a": ["b"], "b": ["a", "c"], "c": ["b"]})
         assert not w.id_order_set
 
+    def test_remap_ids(self):
+        w = lat2W(3, 3)
+        w.transform = "r"
+        new_ids = [f"id{i}" for i in range(8, -1, -1)]
+        old_to_new = dict(zip(w.id_order, new_ids, strict=True))
+        old_neighbors = {k: list(v) for k, v in w.neighbors.items()}
+        old_weights = {k: list(v) for k, v in w.weights.items()}
+        old_sparse = w.sparse.toarray()
+
+        w.remap_ids(new_ids)
+
+        assert w.id_order == new_ids
+        assert w.id2i == {new_id: i for i, new_id in enumerate(new_ids)}
+        for old, new in old_to_new.items():
+            assert w.neighbors[new] == [old_to_new[j] for j in old_neighbors[old]]
+            assert w.weights[new] == old_weights[old]
+        np.testing.assert_array_equal(w.sparse.toarray(), old_sparse)
+        assert w.transform == "R"
+
+    def test_remap_ids_block_weights(self):
+        # many neighbors per observation, the case reported in gh-433
+        regimes = np.arange(60) % 3
+        w = util.block_weights(regimes)
+        new_ids = [f"obs{i}" for i in np.random.default_rng(0).permutation(60)]
+        old_to_new = dict(zip(w.id_order, new_ids, strict=True))
+        old_neighbors = {k: set(v) for k, v in w.neighbors.items()}
+
+        w.remap_ids(new_ids)
+
+        assert w.id_order == new_ids
+        for old, new in old_to_new.items():
+            assert set(w.neighbors[new]) == {old_to_new[j] for j in old_neighbors[old]}
+
     def test_islands(self):
         w = W(
             neighbors={"a": ["b"], "b": ["a", "c"], "c": ["b"], "d": []},

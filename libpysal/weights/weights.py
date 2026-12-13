@@ -907,10 +907,11 @@ class W:
             new_weights = {}
             old_transformations = self.transformations["O"].copy()
             new_transformations = {}
-            for o, n in zip(old_ids, new_ids, strict=True):
+            old_to_new = dict(zip(old_ids, new_ids, strict=True))
+            for o, n in old_to_new.items():
                 o_neighbors = self.neighbors[o]
                 o_weights = self.weights[o]
-                n_neighbors = [new_ids[old_ids.index(j)] for j in o_neighbors]
+                n_neighbors = [old_to_new[j] for j in o_neighbors]
                 new_neighbors[n] = n_neighbors
                 new_weights[n] = o_weights[:]
                 new_transformations[n] = old_transformations[o]
@@ -918,9 +919,9 @@ class W:
             self.weights = new_weights
             self.transformations["O"] = new_transformations
 
-            id_order = [self._id_order.index(o) for o in old_ids]
-            for i, id_ in enumerate(id_order):
-                self.id_order[id_] = new_ids[i]
+            # ``old_ids`` is ``self._id_order``, so position i maps to new_ids[i].
+            # Assign in place to keep the existing list object.
+            self._id_order[:] = list(new_ids)
 
             self._reset()
 
