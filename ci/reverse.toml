@@ -22,7 +22,6 @@ packages = [
     "mapclassify",
     "mgwr",
     "momepy",
-    "neatnet",
     "pointpats",
     "segregation",
     "spaghetti",
