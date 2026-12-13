@@ -1711,3 +1711,21 @@ def test_apply_skips_isolate_placeholders(all_isolates):
         index=g.unique_ids,
     )
     pd.testing.assert_series_equal(g.apply(y.reindex(g.unique_ids), mean), expected)
+
+
+@pytest.mark.parametrize(
+    ("dtype", "exact"), [("int64", 2**53 + 1), ("uint64", 2**63 + 1)]
+)
+def test_apply_preserves_integer_precision_with_isolates(dtype, exact):
+    g = graph.Graph.from_weights_dict({"a": {"b": 1}, "b": {"a": 1}, "island": {}})
+    y = pd.Series({"a": exact, "b": 7, "island": 11}, dtype=dtype).reindex(g.unique_ids)
+
+    result = g.apply(y, "max")
+    assert int(result.loc["b"]) == exact
+    assert pd.isna(result.loc["island"])
+
+    values = pd.DataFrame({"integer": y, "float": y.astype("float64") + 0.5})
+    result = g.apply(values, "max")
+    assert int(result.loc["b", "integer"]) == exact
+    assert result.loc["a", "float"] == 7.5
+    assert result.loc["island"].isna().all()
