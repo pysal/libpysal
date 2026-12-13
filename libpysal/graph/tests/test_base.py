@@ -1323,6 +1323,29 @@ class TestBase:
             ids = graph.read_gal(path, encoding="cp1252").unique_ids
             assert sorted(ids) == ["São", "Zürich"]
 
+    def test_gwt_encoding(self):
+        g = graph.Graph.from_arrays(["Zürich", "Αθήνα"], ["Αθήνα", "Zürich"], [1, 2])
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = os.path.join(tmpdir, "g.gwt")
+            g.to_gwt(path, encoding="utf-16")
+            with open(path, "rb") as f:
+                text = f.read().decode("utf-16")
+            assert text.splitlines() == [
+                "0 2 Unknown Unknown",
+                "Zürich Αθήνα 1",
+                "Αθήνα Zürich 2",
+            ]
+            assert graph.read_gwt(path, encoding="utf-16") == g
+
+            # e.g. a file written with a Windows locale encoding
+            path = os.path.join(tmpdir, "cp1252.gwt")
+            with open(path, "wb") as f:
+                f.write(
+                    "0 2 Unknown Unknown\nZürich São 1\nSão Zürich 1\n".encode("cp1252")
+                )
+            ids = graph.read_gwt(path, encoding="cp1252").unique_ids
+            assert sorted(ids) == ["São", "Zürich"]
+
     def test_getitem(self):
         expected = pd.Series(
             [1, 0.5, 0.5],
