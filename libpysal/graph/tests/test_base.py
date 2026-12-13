@@ -1463,7 +1463,7 @@ class TestBase:
 
         # pandas built-in
         expected = pd.Series(
-            [1.62382200e09, 3.76087588e09, 3.68168493e09, 6.16961834e09, 3.68168493e09],
+            [np.nan, 3.76087588e09, 3.68168493e09, 6.16961834e09, 3.68168493e09],
             index=pd.Index(
                 ["Staten Island", "Queens", "Brooklyn", "Manhattan", "Bronx"],
             ),
@@ -1472,7 +1472,7 @@ class TestBase:
 
         # numpy
         expected = pd.Series(
-            [1.62382200e09, 1.18692629e09, 1.84084247e09, 1.93747835e09, 1.84084247e09],
+            [np.nan, 1.18692629e09, 1.84084247e09, 1.93747835e09, 1.84084247e09],
             index=pd.Index(
                 ["Staten Island", "Queens", "Brooklyn", "Manhattan", "Bronx"],
             ),
@@ -1483,7 +1483,7 @@ class TestBase:
 
         # lambda over geometry
         expected = pd.Series(
-            [2.06271959e09, 6.68788190e09, 7.57087991e09, 8.78957337e09, 7.57087991e09],
+            [np.nan, 6.68788190e09, 7.57087991e09, 8.78957337e09, 7.57087991e09],
             index=pd.Index(
                 ["Staten Island", "Queens", "Brooklyn", "Manhattan", "Bronx"],
             ),
@@ -1496,7 +1496,7 @@ class TestBase:
         # reduction over a dataframe
         expected = pd.DataFrame(
             [
-                [3.30470010e05, 1.62381982e09],
+                [np.nan, np.nan],
                 [1.56477261e06, 3.76087473e09],
                 [1.25564314e06, 3.68168433e09],
                 [2.10181756e06, 6.16961599e09],
@@ -1516,7 +1516,7 @@ class TestBase:
 
         # 1D array input
         expected = pd.Series(
-            [1.62382200e09, 3.76087588e09, 3.68168493e09, 6.16961834e09, 3.68168493e09],
+            [np.nan, 3.76087588e09, 3.68168493e09, 6.16961834e09, 3.68168493e09],
             index=pd.Index(
                 ["Staten Island", "Queens", "Brooklyn", "Manhattan", "Bronx"],
             ),
@@ -1528,7 +1528,7 @@ class TestBase:
         # 2D array input
         expected = pd.DataFrame(
             [
-                [3.30470010e05, 1.62381982e09],
+                [np.nan, np.nan],
                 [1.56477261e06, 3.76087473e09],
                 [1.25564314e06, 3.68168433e09],
                 [2.10181756e06, 6.16961599e09],
@@ -1686,3 +1686,28 @@ def test_describe_empty_quantile_interval(statistics):
     expected.loc["z", expected.columns.intersection(["count", "sum", "nunique"])] = 0
     result = g.describe(values, q=(45, 55), statistics=statistics)
     pd.testing.assert_frame_equal(result, expected, check_dtype=False)
+
+
+@pytest.mark.parametrize("all_isolates", [False, True])
+def test_apply_skips_isolate_placeholders(all_isolates):
+    neighbors = {
+        "b": {"a": 1.0},
+        "island": {},
+        "a": {"b": 1.0},
+        "self": {"self": 1.0},
+    }
+    if all_isolates:
+        neighbors = dict.fromkeys(neighbors, {})
+    g = graph.Graph.from_weights_dict(neighbors)
+    y = pd.Series({"a": 1.0, "b": 2.0, "island": 100.0, "self": 4.0})
+
+    def mean(values):
+        assert "island" not in values.index
+        assert not all_isolates
+        return values.mean()
+
+    expected = pd.Series(
+        np.nan if all_isolates else {"a": 2.0, "b": 1.0, "self": 4.0},
+        index=g.unique_ids,
+    )
+    pd.testing.assert_series_equal(g.apply(y.reindex(g.unique_ids), mean), expected)
