@@ -46,6 +46,7 @@ install = [
     "hdbscan",
     "kdepy",
     "matplotlib",
+    "neatnet",
     "numba",
     "osmnx",
     "pandarm",
