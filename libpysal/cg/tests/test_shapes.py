@@ -1,3 +1,5 @@
+import warnings
+
 import pytest
 
 from ..shapes import Chain, Line, LineSegment, Point, Polygon, Ray, Rectangle
@@ -606,6 +608,33 @@ class TesttestPolygon:
         assert double_torus.contains_point((0.4, 0))
         assert not double_torus.contains_point((0.6, 0))
         assert double_torus.contains_point((0.9, 0))
+
+    def test_contains_point_valid_polygons_do_not_warn(self):
+        def square(r):
+            return [Point((-r, -r)), Point((-r, r)), Point((r, r)), Point((r, -r))]
+
+        island = Polygon([square(1), square(0.5)], holes=[square(0.75)])
+        hole = Polygon([square(1)], holes=[square(0.5)])
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", UserWarning)
+            for poly in (island, hole):
+                for x in (0, 0.4, 0.6, 0.9, 2):
+                    poly.contains_point((x, 0))
+
+    def test_contains_point_overlapping_parts_warns(self):
+        a = [Point((0, 0)), Point((0, 2)), Point((2, 2)), Point((2, 0))]
+        b = [Point((1, 1)), Point((1, 3)), Point((3, 3)), Point((3, 1))]
+        poly = Polygon([a, b])
+        with pytest.warns(UserWarning, match="not properly nested"):
+            poly.contains_point((1.5, 1.5))
+
+    def test_contains_point_hole_outside_part_warns(self):
+        part = [Point((0, 0)), Point((0, 2)), Point((2, 2)), Point((2, 0))]
+        # the hole sticks out past the part on the right
+        hole = [Point((1, 0.5)), Point((1, 1.5)), Point((3, 1.5)), Point((3, 0.5))]
+        poly = Polygon([part], holes=[hole])
+        with pytest.warns(UserWarning, match="not properly nested"):
+            poly.contains_point((2.5, 1))
 
 
 class TesttestRectangle:

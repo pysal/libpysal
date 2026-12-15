@@ -1713,6 +1713,11 @@ class Polygon(Geometry):
         Notes
         -----
         Points falling exactly on polygon edges may yield unpredictable results.
+
+        The polygon is assumed to be valid: parts do not overlap and every hole
+        lies inside a part. For an invalid polygon the result may be wrong, and a
+        ``UserWarning`` is raised when the rings are found not to be properly
+        nested at ``point``.
         """
 
         # Each hole lies inside a part, so a point is in the polygon when more
@@ -1720,9 +1725,15 @@ class Polygon(Geometry):
         # any hole containing the point misses parts nested inside holes
         # (e.g. an island inside a lake).
         n_parts = sum(1 for ring in self._part_rings if ring.contains_point(point))
-        if not n_parts:
-            return False
         n_holes = sum(1 for ring in self._hole_rings if ring.contains_point(point))
+        if not 0 <= n_parts - n_holes <= 1:
+            warnings.warn(
+                "Polygon rings are not properly nested at this point (overlapping "
+                "parts, or a hole outside every part); contains_point may be wrong "
+                "for invalid polygons.",
+                UserWarning,
+                stacklevel=2,
+            )
         return n_parts > n_holes
 
 
