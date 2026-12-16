@@ -31,7 +31,16 @@ _VALID_GEOMETRY_TYPES = ["Point"]
 # Infinite-support kernels (e.g. gaussian) also qualify when taper=True, because
 # taper explicitly zeroes weights beyond bandwidth — see kernels.kernel().
 _COMPACT_SUPPORT_KERNELS = frozenset(
-    {"triangular", "parabolic", "bisquare", "tricube", "cosine", "boxcar", "discrete"}
+    {
+        "triangular",
+        "parabolic",
+        "bisquare",
+        "tricube",
+        "cosine",
+        "boxcar",
+        "discrete",
+        "uniform",
+    }
 )
 
 
@@ -84,8 +93,8 @@ def _kernel(
             - tricube:
             - cosine:
             - exponential:
-            - boxcar/discrete: all distances less than `bandwidth` are 1, and all
-                other distances are 0
+            - boxcar/discrete/uniform: all distances less than `bandwidth` are 1,
+                and all other distances are 0
             - identity/None : do nothing, weight similarity based on raw distance
             - callable : a user-defined function that takes the distance vector and
                 the bandwidth and returns the kernel: kernel(distances, bandwidth)
@@ -125,7 +134,7 @@ def _kernel(
     -----
     When all weights beyond ``bandwidth`` are zero — either because ``kernel``
     has compact support (bisquare, boxcar, triangular, tricube, cosine,
-    parabolic/discrete) or because ``taper=True`` explicitly zeroes them — and
+    parabolic, discrete/uniform) or because ``taper=True`` explicitly zeroes them — and
     ``bandwidth`` is a fixed numeric value and ``metric`` is ``"euclidean"``, a
     fast path is taken using ``scipy.spatial.KDTree.sparse_distance_matrix``.
     This avoids allocating an O(N²) dense distance matrix and instead builds
