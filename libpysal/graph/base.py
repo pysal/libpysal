@@ -1249,8 +1249,8 @@ class Graph(SetOpsMixin):
             - ``"gaussian"``:
             - ``"bisquare"``:
             - ``"cosine"``:
-            - ``'boxcar'``/discrete: all distances less than `bandwidth` are 1, and all
-              other distances are 0
+            - ``"boxcar"``/``"discrete"``/``"uniform"``: all distances less than
+              `bandwidth` are 1, and all other distances are 0
             - ``"identity"``/None : do nothing, weight similarity based on raw distance
             - ``callable`` : a user-defined function that takes the distance vector and
               the bandwidth and returns the kernel: kernel(distances, bandwidth)

@@ -99,13 +99,21 @@ def test_identity(distances, bandwidth):
 
 @pytest.mark.parametrize("name", [
     "triangular", "parabolic", "gaussian", "bisquare", "tricube",
-    "cosine", "boxcar", "discrete", "exponential", "identity", None
+    "cosine", "boxcar", "discrete", "uniform", "exponential", "identity", None
 ])
 def test_kernel_dispatcher_names(distances, bandwidth, name):
     # Should not raise or error
     result = kernels.kernel(distances, bandwidth, kernel=name)
     assert isinstance(result, np.ndarray)
     assert result.shape == distances.shape
+
+
+@pytest.mark.parametrize("alias", ["discrete", "uniform"])
+def test_boxcar_aliases(distances, bandwidth, alias):
+    np.testing.assert_array_equal(
+        kernels.kernel(distances, bandwidth, kernel=alias),
+        kernels.kernel(distances, bandwidth, kernel="boxcar"),
+    )
 
 
 def test_kernel_dispatcher_callable(distances, bandwidth):
