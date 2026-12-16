@@ -31,7 +31,7 @@ def test_arc_kdtree_query_single_point_k1():
 
 def test_module_constants():
     assert DISTANCE_METRICS == ["Euclidean", "Arc"]
-    assert FLOAT_EPS == np.finfo(float).eps
+    assert np.finfo(float).eps == FLOAT_EPS
 
 
 def test_kdtree_factory_metrics_and_warnings():
