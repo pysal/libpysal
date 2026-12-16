@@ -2960,6 +2960,7 @@ class Graph(SetOpsMixin):
         """Apply a reduction across the neighbor sets
 
         Applies ``func`` over groups of ``y`` defined by neighbors for each focal.
+        Isolates have no neighbors to reduce and are returned as missing values.
 
         Parameters
         ----------
@@ -2976,10 +2977,32 @@ class Graph(SetOpsMixin):
         """
         if not isinstance(y, pd.Series | pd.DataFrame):
             y = pd.DataFrame(y) if hasattr(y, "ndim") and y.ndim == 2 else pd.Series(y)
-        grouper = y.take(self._adjacency.index.codes[1]).groupby(
-            self._adjacency.index.codes[0], sort=False
-        )
+        adjacency = self._adjacency.index
+        focal, neighbor = adjacency.codes
+        isolates = self.isolates
+        if not isolates.empty:
+            connected = ~adjacency.get_level_values("focal").isin(isolates)
+            focal, neighbor = focal[connected], neighbor[connected]
+        grouper = y.take(neighbor).groupby(focal, sort=False)
         result = grouper.apply(func, **kwargs)
+        if not isolates.empty:
+            # Adding missing rows to NumPy integer data would cast it to float
+            # and could round values for connected nodes.
+            def nullable_integer(column):
+                dtype = column.dtype
+                if isinstance(dtype, np.dtype) and dtype.kind in ("i", "u"):
+                    prefix = "UInt" if dtype.kind == "u" else "Int"
+                    return column.astype(f"{prefix}{8 * dtype.itemsize}")
+                return column
+
+            if isinstance(result, pd.DataFrame):
+                for pos, (_, column) in enumerate(result.items()):
+                    converted = nullable_integer(column)
+                    if converted is not column:
+                        result.isetitem(pos, converted)
+            else:
+                result = nullable_integer(result)
+            result = result.reindex(np.arange(self.n))
         result.index = self.unique_ids
         if isinstance(result, pd.Series):
             result.name = None
