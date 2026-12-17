@@ -40,6 +40,50 @@ All kernels are evaluated as:
 import numpy
 
 
+def _scale(distances, bandwidth):
+    """
+    Divide distances by the bandwidth, resolving bandwidths of zero.
+
+    A bandwidth of zero arises when the bandwidth is the distance to a neighbor
+    at the same location. The ratio is then taken to be its limit as the bandwidth
+    shrinks to zero: 0 at a distance of zero, and infinity at any other distance.
+
+    Parameters
+    ----------
+    distances : float or ndarray
+        Array of distances.
+    bandwidth : float or ndarray
+        Bandwidth parameter, broadcastable against ``distances``.
+
+    Returns
+    -------
+    ndarray
+        Scaled distances.
+
+    Examples
+    --------
+    Only the first observation has a bandwidth of zero:
+
+    >>> _scale(numpy.array([0, 0, 1]), numpy.array([0, 2, 2]))
+    array([0. , 0. , 0.5])
+
+    All observations have a bandwidth of zero:
+
+    >>> _scale(numpy.array([0, 0, 1]), 0)
+    array([ 0.,  0., inf])
+    """
+    distances = numpy.asarray(distances)
+    bandwidth = numpy.asarray(bandwidth)
+    degenerate = bandwidth == 0
+    if not degenerate.any():
+        return distances / bandwidth
+    return numpy.where(
+        degenerate,
+        numpy.where(distances == 0, 0.0, numpy.inf),
+        distances / numpy.where(degenerate, 1, bandwidth),
+    )
+
+
 def _trim(d, bandwidth):
     """
     Normalize and clip distances to the range [0, 1].
@@ -56,7 +100,7 @@ def _trim(d, bandwidth):
     ndarray
         Clipped and normalized distances.
     """
-    return numpy.clip(numpy.abs(d) / bandwidth, 0, 1)
+    return numpy.clip(_scale(numpy.abs(d), bandwidth), 0, 1)
 
 
 def _triangular(distances, bandwidth):
@@ -114,7 +158,7 @@ def _gaussian(distances, bandwidth):
     ndarray
         Gaussian kernel weights.
     """
-    z = distances / bandwidth
+    z = _scale(distances, bandwidth)
     exponent_term = -0.5 * (z**2)
     c = 1 / numpy.sqrt(2 * numpy.pi)
     k = c * numpy.exp(exponent_term)
@@ -137,7 +181,7 @@ def _bisquare(distances, bandwidth):
     ndarray
         Bisquare kernel weights.
     """
-    z = numpy.clip(distances / bandwidth, 0, 1)
+    z = numpy.clip(_scale(distances, bandwidth), 0, 1)
     return (15 / 16) * (1 - z**2) ** 2
 
 
@@ -157,7 +201,7 @@ def _tricube(distances, bandwidth):
     ndarray
         Tricube kernel weights.
     """
-    z = numpy.clip(distances / bandwidth, 0, 1)
+    z = numpy.clip(_scale(distances, bandwidth), 0, 1)
     return (70 / 81) * (1 - z**3) ** 3
 
 
@@ -177,7 +221,7 @@ def _cosine(distances, bandwidth):
     ndarray
         Cosine kernel weights.
     """
-    z = numpy.clip(distances / bandwidth, 0, 1)
+    z = numpy.clip(_scale(distances, bandwidth), 0, 1)
     return (numpy.pi / 4) * numpy.cos(numpy.pi / 2 * z)
 
 
@@ -197,7 +241,7 @@ def _exponential(distances, bandwidth):
     ndarray
         Exponential kernel weights.
     """
-    z = distances / bandwidth
+    z = _scale(distances, bandwidth)
     return numpy.exp(-z)
 
 
@@ -215,10 +259,13 @@ def _boxcar(distances, bandwidth):
     Returns
     -------
     ndarray
-        Binary weights: 1 if distance < bandwidth, else 0.
+        Binary weights: 1 if distance < bandwidth, else 0. If the bandwidth is
+        zero, the weight is 1 at a distance of zero.
     """
     distances = numpy.asarray(distances)
-    return (distances < bandwidth).astype(float)
+    bandwidth = numpy.asarray(bandwidth)
+    coincident = (distances == 0) & (bandwidth == 0)
+    return ((distances < bandwidth) | coincident).astype(float)
 
 
 def _identity(distances, _):
@@ -263,8 +310,9 @@ def kernel(distances, bandwidth, kernel="gaussian", taper=True, decay=False):
     ----------
     distances : ndarray
         Array of distances.
-    bandwidth : float
-        Kernel bandwidth.
+    bandwidth : float or ndarray
+        Kernel bandwidth. An array gives each distance its own bandwidth and has
+        to be broadcastable against ``distances``.
     kernel : str or callable, optional
         The kernel function to use. If a string, must be one of the predefined
         kernel names: 'triangular', 'parabolic', 'gaussian', 'bisquare',
@@ -289,6 +337,13 @@ def kernel(distances, bandwidth, kernel="gaussian", taper=True, decay=False):
     ndarray
         Kernel function evaluated at distance values.
 
+    Notes
+    -----
+    A bandwidth can be zero, e.g. when it is the distance to a nearest neighbor
+    at the same location. Built-in kernels then return their usual value at a
+    distance of zero for coincident observations, and a weight of zero (up to
+    floating point precision) for any other distance. The identity kernel ignores
+    the bandwidth, and callables have to handle a bandwidth of zero themselves.
     """
     if isinstance(kernel, str) and kernel not in _kernel_functions:
         raise ValueError(
