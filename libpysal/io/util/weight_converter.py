@@ -22,7 +22,7 @@ class WeightConverter:
     When an input weight file includes multiple islands and the format of
     an output weight file is `ArcGIS DBF/SWM/TEXT`, `DAT`, or `WK1`, the
     number of observations in the new weights file will be the original
-    number of observations substracted by the number of islands. This is
+    number of observations subtracted by the number of islands. This is
     because `ArcGIS DBF/SWM/TEXT`, `DAT`, `WK1` formats ignore islands.
     """
 

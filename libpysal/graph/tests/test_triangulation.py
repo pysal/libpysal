@@ -376,7 +376,7 @@ class TestCoplanar:
         np.testing.assert_array_equal(weights, exp_w)
 
     def test_delaunay_clique(self):
-        # TODO: fix the implemntation to make this pass
+        # TODO: fix the implementation to make this pass
         heads, tails, weights = _delaunay(self.df_int, coplanar="clique")
 
         exp_heads = np.array(
@@ -420,7 +420,7 @@ class TestCoplanar:
         np.testing.assert_array_equal(weights, exp_w)
 
     def test_gabriel_clique(self):
-        # TODO: fix the implemntation to make this pass
+        # TODO: fix the implementation to make this pass
         heads, tails, weights = _gabriel(self.df_int, coplanar="clique")
 
         exp_heads = np.array([0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 4, 4, 4, 5])
@@ -464,7 +464,7 @@ class TestCoplanar:
         np.testing.assert_array_equal(weights, exp_w)
 
     def test_relative_neighborhood_clique(self):
-        # TODO: fix the implemntation to make this pass
+        # TODO: fix the implementation to make this pass
         heads, tails, weights = _relative_neighborhood(self.df_int, coplanar="clique")
 
         exp_heads = np.array([0, 0, 1, 1, 1, 1, 2, 2, 3, 4, 4, 5])
@@ -506,7 +506,7 @@ class TestCoplanar:
         np.testing.assert_array_equal(weights, exp_w)
 
     def test_voronoi_clique(self):
-        # TODO: fix the implemntation to make this pass
+        # TODO: fix the implementation to make this pass
         heads, tails, weights = _voronoi(self.df_int, coplanar="clique", seed=0)
 
         exp_heads = np.array([0, 0, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5])
@@ -525,6 +525,6 @@ class TestCoplanar:
     def test_wrong_resolver(self):
         with pytest.raises(
             ValueError,
-            match="Recieved option coplanar='nonsense'",
+            match="Received option coplanar='nonsense'",
         ):
             _delaunay(self.df_int, coplanar="nonsense")

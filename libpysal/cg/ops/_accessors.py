@@ -36,7 +36,7 @@ geom_col : str
     The name of the column in ``df`` containing the geometry.
 inplace : bool
     A boolean denoting whether to operate on ``df`` inplace or to return a
-    pandas.Series contaning the results of the computation. If operating
+    pandas.Series containing the results of the computation. If operating
     inplace, the derived column will be under 'shape_{n}'.
 
 Returns

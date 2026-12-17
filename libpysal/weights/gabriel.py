@@ -298,7 +298,7 @@ def _filter_gabriel(edges, coordinates):
     In contrast, when dij**2 < djk**2 + dji*2, k is outside of the circle.
 
     Therefore, it's sufficient to take each observation i, iterate over its
-    Delaunay neighbors j,k, and remove links whre dij**2 > djk**2 + dki**2
+    Delaunay neighbors j,k, and remove links where dij**2 > djk**2 + dki**2
     in order to construct the Gabriel graph.
     """
     edge_pointer = 0

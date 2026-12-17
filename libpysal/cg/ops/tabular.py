@@ -90,7 +90,7 @@ def spatial_overlay(
         The second dataset. It must have a 'MultiPolygon'
         or 'Polygon' geometry column.
     how : str
-        The method of spatial overlay. Options are inculde
+        The method of spatial overlay. Options are include
         ``'intersection'``, ``'union', ``'identity'``,
         ``'symmetric_difference'`` or ``'difference'``.
     left_geom_col : str

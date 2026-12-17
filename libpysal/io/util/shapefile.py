@@ -232,7 +232,7 @@ def _packDict(structure, d) -> str:
 
 
 class shp_file:
-    """Reads and writes the SHP compenent of a shapefile.
+    """Reads and writes the SHP component of a shapefile.
 
     Parameters
     ----------
@@ -284,7 +284,7 @@ class shp_file:
 
     Notes
     -----
-    The header of both the SHP and SHX files are indentical.
+    The header of both the SHP and SHX files are identical.
     """
 
     SHAPE_TYPES = {
@@ -587,7 +587,7 @@ class shp_file:
 
 
 class shx_file:
-    """Reads and writes the SHX compenent of a shapefile.
+    """Reads and writes the SHX component of a shapefile.
 
     Parameters
     ----------

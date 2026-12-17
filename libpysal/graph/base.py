@@ -77,7 +77,7 @@ class Graph(SetOpsMixin):
         Parameters
         ----------
         adjacency : pandas.Series
-            A MultiIndexed pandas.Series with ``"focal"`` and ``"neigbor"`` levels
+            A MultiIndexed pandas.Series with ``"focal"`` and ``"neighbor"`` levels
             encoding adjacency, and values encoding weights. By convention,
             isolates are encoded as self-loops with a weight 0.
         transformation : str, default "O"
@@ -425,7 +425,7 @@ class Graph(SetOpsMixin):
         Parameters
         ----------
         adjacency : pandas.DataFrame
-            a dataframe formatted as an ajacency list. Should have columns
+            a dataframe formatted as an adjacency list. Should have columns
             "focal", "neighbor", and "weight", or columns that can be mapped
             to these (e.g. origin, destination, cost)
         focal_col : str, optional
@@ -1235,8 +1235,8 @@ class Graph(SetOpsMixin):
         ----------
         data : numpy.ndarray, geopandas.GeoSeries, geopandas.GeoDataFrame
             geometries over which to compute a kernel. If a geopandas object with Point
-            geoemtry is provided, the .geometry attribute is used. If a numpy.ndarray
-            with shapely geoemtry is used, then the coordinates are extracted and used.
+            geometry is provided, the .geometry attribute is used. If a numpy.ndarray
+            with shapely geometry is used, then the coordinates are extracted and used.
             If a numpy.ndarray of a shape (2,n) is used, it is assumed to contain x, y
             coordinates. If metric="precomputed", data is assumed to contain a
             precomputed distance metric.
@@ -1343,8 +1343,8 @@ class Graph(SetOpsMixin):
         ----------
         data : numpy.ndarray, geopandas.GeoSeries, geopandas.GeoDataFrame
             geometries over which to compute a kernel. If a geopandas object with Point
-            geoemtry is provided, the .geometry attribute is used. If a numpy.ndarray
-            with shapely geoemtry is used, then the coordinates are extracted and used.
+            geometry is provided, the .geometry attribute is used. If a numpy.ndarray
+            with shapely geometry is used, then the coordinates are extracted and used.
             If a numpy.ndarray of a shape (2,n) is used, it is assumed to contain x, y
             coordinates.
         k : int
@@ -1538,8 +1538,8 @@ class Graph(SetOpsMixin):
         data : numpy.ndarray, geopandas.GeoSeries, geopandas.GeoDataFrame
             geometries containing locations to compute the
             delaunay triangulation. If a geopandas object with Point
-            geoemtry is provided, the .geometry attribute is used. If a numpy.ndarray
-            with shapely geoemtry is used, then the coordinates are extracted and used.
+            geometry is provided, the .geometry attribute is used. If a numpy.ndarray
+            with shapely geometry is used, then the coordinates are extracted and used.
             If a numpy.ndarray of a shape (2,n) is used, it is assumed to contain x, y
             coordinates.
         method : str, (default "delaunay")
@@ -2866,7 +2866,7 @@ class Graph(SetOpsMixin):
         Graph
             subset of Graph with zero-weight edges eliminated
         """
-        # substract isolates from mask of zeros
+        # subtract isolates from mask of zeros
         zeros = (self._adjacency == 0) != np.isin(
             self._adjacency.index.get_level_values(0), self.isolates
         )
@@ -3100,7 +3100,7 @@ def _arrange_arrays(heads, tails, weights, ids=None):
     """
     Rearrange input arrays so that observation indices
     are well-ordered with respect to the input ids. That is,
-    an "early" identifier should always preceed a "later" identifier
+    an "early" identifier should always precede a "later" identifier
     in the heads, but the tails should be sorted with respect
     to heads *first*, then sorted within the tails.
     """

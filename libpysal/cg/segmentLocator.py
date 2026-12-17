@@ -272,16 +272,16 @@ class SegmentGrid:
             ]  # build square index arrays centered at 0,0
             index = (
                 a**2 + b**2 <= radius**2
-            )  # create a boolean mask to filter indicies outside radius
+            )  # create a boolean mask to filter indices outside radius
             a, b = index.nonzero()
             # grad the (i,j)'s of the elements within radius.
             rows, cols = (
                 row + a - radius,
                 col + b - radius,
             )  # recenter the (i,j)'s over the Q point
-            #### Filter indicies by bounds of the grid.
+            #### Filter indices by bounds of the grid.
             ### filters must be applied one at a time
-            ### I havn't figure out a way to group these
+            ### I haven't figure out a way to group these
             filter_ = rows >= 0
             rows = rows[filter_]
             cols = cols[filter_]  # i >= 0

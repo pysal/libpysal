@@ -1,12 +1,12 @@
 Hello! Please make sure to check all these boxes before submitting a Pull Request
 (PR). Once you have checked the boxes, feel free to remove all text except the
-justification in point 5. 
+justification in point 5.
 
 1. [ ] You have run tests on this submission locally using `pytest` on your changes. Continuous integration will be run on all PRs with [GitHub Actions](https://github.com/pysal/libpysal/blob/main/.github/workflows/unittests.yml), but it is good practice to test changes locally prior to a making a PR.
 2. [ ] This pull request is directed to the `pysal/main` branch.
 3. [ ] This pull introduces new functionality covered by
    [docstrings](https://en.wikipedia.org/wiki/Docstring#Python) and
-   [unittests](https://docs.python.org/2/library/unittest.html)? 
+   [unittests](https://docs.python.org/2/library/unittest.html)?
 4. [ ] You have [assigned a
    reviewer](https://help.github.com/articles/assigning-issues-and-pull-requests-to-other-github-users/) and added relevant [labels](https://help.github.com/articles/applying-labels-to-issues-and-pull-requests/)
-5. [ ] The justification for this PR is: 
+5. [ ] The justification for this PR is:

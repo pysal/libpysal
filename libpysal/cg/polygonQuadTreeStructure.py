@@ -143,7 +143,7 @@ class Cell:
 
     def split(self):
         """Equally split current cell into 4 sub cells. If this cell in needed
-        to be splitted into four parts, add the result cells as children
+        to be split into four parts, add the result cells as children
         to current cell.
         """
 

@@ -417,7 +417,7 @@ def w_clip(w1, w2, outSP=True, **kwargs):  # noqa: N803
     -------
     wc      : W
               W, scipy.sparse.csr.csr_matrix
-              Clipped W object (sparse if outSP=Ture).
+              Clipped W object (sparse if outSP=True).
               It inherits ``id_order`` from w1.
 
     Examples
@@ -426,7 +426,7 @@ def w_clip(w1, w2, outSP=True, **kwargs):  # noqa: N803
 
     First create a W object from a lattice using queen contiguity and
     row-standardize it (note that these weights will stay when we clip the
-    object, but they will not neccesarily represent a row-standardization
+    object, but they will not necessarily represent a row-standardization
     anymore):
 
     >>> w1 = lat2W(3, 2, rook=False)

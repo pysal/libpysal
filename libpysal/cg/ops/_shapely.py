@@ -67,7 +67,7 @@ geom_col : str
     The name of the column in ``df`` containing the geometry.
 inplace : bool
     A boolean denoting whether to operate on the dataframe inplace or to
-    return a series contaning the results of the computation. If
+    return a series containing the results of the computation. If
     operating inplace, the derived column will be under 'shape_{n}'.
 **kwargs : dict
     Keyword arguments to be passed to the elementwise functions.

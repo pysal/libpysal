@@ -111,7 +111,7 @@ class Example:
     download_url : str
         The URL to download the dataset.
     explain_url : str
-        The URL to the dataset's READEME file.
+        The URL to the dataset's README file.
 
     Attributes
     ----------
@@ -124,7 +124,7 @@ class Example:
     """
 
     def __init__(self, name, description, n, k, download_url, explain_url):
-        """Initialze Example."""
+        """Initialize Example."""
         self.name = name
         self.description = description
         self.n = n

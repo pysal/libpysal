@@ -277,7 +277,7 @@ class ArcGISSwmIO(fileio.FileIO):
 
         >>> o = libpysal.io.open(fname, 'w')
 
-        Add properities to the file to write.
+        Add properties to the file to write.
 
         >>> o.varName = testfile.varName
         >>> o.srs = testfile.srs

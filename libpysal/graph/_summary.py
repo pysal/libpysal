@@ -191,7 +191,7 @@ class GraphSummary:
         self.nonzero = self._graph.nonzero
         self.pct_nonzero = self._graph.pct_nonzero
 
-        # intrinsic assymetries
+        # intrinsic asymmetries
         self.n_asymmetries = len(self._graph.asymmetry())
 
         # statistics of cardinalities
