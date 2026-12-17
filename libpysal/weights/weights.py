@@ -160,7 +160,9 @@ class W:
             any disconnected components or islands. To silence this warning set this
             parameter to ``True``.
         ids : list
-            Values to use for keys of the neighbors and weights ``dict`` objects.
+            Ignored, kept only for backwards compatibility. Observation ids are
+            always taken from the keys of ``neighbors``. Use ``id_order`` to set
+            their order or :meth:`remap_ids` to rename them.
         """
         self.silence_warnings = silence_warnings
         self.transformations = {}

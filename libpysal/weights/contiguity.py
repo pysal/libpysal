@@ -59,7 +59,10 @@ class Rook(W):
             )
             polygons = list(polygons)
         neighbors, ids = _build(polygons, criterion=criterion, ids=ids)
-        W.__init__(self, neighbors, ids=ids, **kw)
+        if kw.get("id_order") is None:
+            # keep the order of the input rather than sorting the ids
+            kw["id_order"] = ids
+        W.__init__(self, neighbors, **kw)
 
     @classmethod
     def from_shapefile(cls, filepath, idVariable=None, full=False, **kwargs):
@@ -351,7 +354,10 @@ class Queen(W):
             )
             polygons = list(polygons)
         neighbors, ids = _build(polygons, criterion=criterion, ids=ids)
-        W.__init__(self, neighbors, ids=ids, **kw)
+        if kw.get("id_order") is None:
+            # keep the order of the input rather than sorting the ids
+            kw["id_order"] = ids
+        W.__init__(self, neighbors, **kw)
 
     @classmethod
     def from_shapefile(cls, filepath, idVariable=None, full=False, **kwargs):
@@ -721,10 +727,12 @@ def _build(polygons, criterion="rook", ids=None):
     classes above, this returns the raw ingredients for a spatial weights
     object, not the object itself.
     """
-    if ids and len(ids) != len(set(ids)):
-        raise ValueError(
-            "The argument to the ids parameter contains duplicate entries."
-        )
+    if ids is not None:
+        ids = ids.tolist() if hasattr(ids, "tolist") else list(ids)
+        if len(ids) != len(set(ids)):
+            raise ValueError(
+                "The argument to the ids parameter contains duplicate entries."
+            )
 
     wttype = WT_TYPE[criterion.lower()]
     geo = polygons
@@ -733,9 +741,15 @@ def _build(polygons, criterion="rook", ids=None):
 
     neighbor_data = ContiguityWeightsLists(polygons, wttype=wttype).w
 
+    if ids is not None and len(ids) != len(neighbor_data):
+        raise ValueError(
+            f"The length of `ids` ({len(ids)}) does not match the number of "
+            f"polygons ({len(neighbor_data)})."
+        )
+
     neighbors = {}
     # weights={}
-    if ids:
+    if ids is not None:
         for key in neighbor_data:
             ida = ids[key]
             if ida not in neighbors:
