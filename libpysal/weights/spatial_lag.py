@@ -11,6 +11,7 @@ __author__ = (
 __all__ = ["lag_spatial", "lag_categorical"]
 
 import numpy as np
+from scipy.sparse import issparse
 
 
 def lag_spatial(w, y):
@@ -22,8 +23,9 @@ def lag_spatial(w, y):
 
     Parameters
     ----------
-    w                   : W
-                          libpysal spatial weightsobject
+    w                   : W, Graph, scipy sparse matrix or sparse array
+                          Spatial weights aligned with the rows of y. Sparse
+                          inputs use their stored weights without rescaling.
     y                   : array
                           numpy array with dimensionality conforming to w (see examples)
 
@@ -44,6 +46,11 @@ def lag_spatial(w, y):
     >>> yl = libpysal.weights.lag_spatial(w, y)
     >>> yl
     array([ 4.,  6.,  6., 10., 16., 14., 10., 18., 12.])
+
+    The sparse weights matrix may also be passed directly.
+
+    >>> np.array_equal(libpysal.weights.lag_spatial(w.sparse, y), yl)
+    True
 
     Row standardize the weights matrix and recompute the spatial lag
 
@@ -85,7 +92,7 @@ def lag_spatial(w, y):
            [6.        , 2.        ],
            [6.        , 2.        ]])
     """
-    return w.sparse @ y
+    return (w if issparse(w) else w.sparse) @ y
 
 
 def lag_categorical(w, y, ties="tryself"):
