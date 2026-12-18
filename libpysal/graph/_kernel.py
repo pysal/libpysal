@@ -178,6 +178,16 @@ def _kernel(
         )
 
     if k is not None:
+        n_obs = coordinates.shape[0]
+        max_k = (
+            n_obs
+            if (metric == "precomputed" and not exclude_self_weights)
+            else n_obs - 1
+        )
+        if k < 1 or k > max_k:
+            raise ValueError(
+                f"`k` must be between 1 and {max_k} for {n_obs} observations, got {k}."
+            )
         if metric != "precomputed":
             d = _knn(coordinates, k=k, metric=metric, p=p, coplanar=coplanar, tree=tree)
         else:

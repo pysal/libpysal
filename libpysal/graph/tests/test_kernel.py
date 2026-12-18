@@ -743,3 +743,53 @@ def test_precomputed_coincident():
         exclude_self_weights=False,
     )
     np.testing.assert_array_equal(head, np.repeat(np.arange(7), 7))
+
+
+@pytest.mark.parametrize("k", [0, -1, 4, 5])
+def test_kernel_invalid_k_precomputed(k):
+    """_kernel raises ValueError for invalid k on the precomputed path."""
+    pts = np.array([[0.0, 0.0], [1.0, 0.0], [3.0, 0.0], [7.0, 0.0]])
+    dist_mat = np.abs(pts[:, 0][:, None] - pts[:, 0][None, :])
+
+    with pytest.raises(ValueError, match="`k` must be between 1 and 3"):
+        _kernel(dist_mat, metric="precomputed", k=k, kernel="identity", taper=False)
+
+
+def test_kernel_precomputed_k_include_self_weights():
+    """With exclude_self_weights=False, k == n is valid and k > n raises ValueError."""
+    pts = np.array([[0.0, 0.0], [1.0, 0.0], [3.0, 0.0], [7.0, 0.0]])
+    dist_mat = np.abs(pts[:, 0][:, None] - pts[:, 0][None, :])
+
+    heads, tails, _ = _kernel(
+        dist_mat,
+        metric="precomputed",
+        k=4,
+        kernel="identity",
+        taper=False,
+        exclude_self_weights=False,
+    )
+    assert len(heads) == 16
+    assert int((heads == tails).sum()) == 4
+
+    with pytest.raises(ValueError, match="`k` must be between 1 and 4"):
+        _kernel(
+            dist_mat,
+            metric="precomputed",
+            k=5,
+            kernel="identity",
+            taper=False,
+            exclude_self_weights=False,
+        )
+
+
+@pytest.mark.parametrize("k", [0, -1, 4, 5])
+@pytest.mark.parametrize("has_sklearn", [True, False])
+def test_kernel_invalid_k_coordinates(k, has_sklearn, monkeypatch):
+    """_kernel raises the same ValueError for invalid k across sklearn and scipy."""
+    import libpysal.graph._kernel as kernel_mod
+
+    monkeypatch.setattr(kernel_mod, "HAS_SKLEARN", has_sklearn)
+    pts = np.array([[0.0, 0.0], [1.0, 0.0], [3.0, 0.0], [7.0, 0.0]])
+
+    with pytest.raises(ValueError, match="`k` must be between 1 and 3"):
+        _kernel(pts, metric="euclidean", k=k, kernel="identity", taper=False)
