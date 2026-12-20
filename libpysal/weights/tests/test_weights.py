@@ -258,6 +258,75 @@ class TestW:
         id2i = {0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8}
         assert self.w3x3.id2i == id2i
 
+    def test_zero_outdegree_nodes(self):
+        neighbors = {0: [1], 1: [2, 3], 2: [3]}
+        w = W(neighbors, silence_warnings=True)
+
+        assert w.id2i == {0: 0, 1: 1, 2: 2, 3: 3}
+        assert w.n == 4
+        assert w.neighbors[3] == []
+        assert w.weights[3] == []
+
+        np.testing.assert_array_equal(
+            w.sparse.toarray(),
+            [
+                [0, 1, 0, 0],
+                [0, 0, 1, 1],
+                [0, 0, 0, 1],
+                [0, 0, 0, 0],
+            ],
+        )
+
+    def test_zero_outdegree_nodes_custom_weights(self):
+        neighbors = {0: [1], 1: [2, 3], 2: [3]}
+        weights = {0: [2.5], 1: [3.0, 4.0], 2: [5.0]}
+
+        w = W(neighbors, weights=weights, silence_warnings=True)
+
+        assert w.weights == {
+            0: [2.5],
+            1: [3.0, 4.0],
+            2: [5.0],
+            3: [],
+        }
+
+        assert neighbors == {0: [1], 1: [2, 3], 2: [3]}
+        assert weights == {0: [2.5], 1: [3.0, 4.0], 2: [5.0]}
+
+        np.testing.assert_array_equal(
+            w.sparse.toarray(),
+            [
+                [0, 2.5, 0, 0],
+                [0, 0, 3, 4],
+                [0, 0, 0, 5],
+                [0, 0, 0, 0],
+            ],
+        )
+
+    def test_zero_outdegree_nodes_id_order(self):
+        neighbors = {0: [1], 1: [2, 3], 2: [3]}
+        id_order = [3, 2, 1, 0]
+
+        w = W(
+            neighbors,
+            id_order=id_order,
+            silence_warnings=True,
+        )
+
+        assert w.id_order == id_order
+        assert w.id2i == {3: 0, 2: 1, 1: 2, 0: 3}
+        assert w.n == 4
+
+        np.testing.assert_array_equal(
+            w.sparse.toarray(),
+            [
+                [0, 0, 0, 0],
+                [1, 0, 0, 0],
+                [1, 1, 0, 0],
+                [0, 0, 1, 0],
+            ],
+        )
+
     def test_id_order_set(self):
         w = W(neighbors={"a": ["b"], "b": ["a", "c"], "c": ["b"]})
         assert not w.id_order_set

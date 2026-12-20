@@ -162,6 +162,20 @@ class W:
         ids : list
             Values to use for keys of the neighbors and weights ``dict`` objects.
         """
+        missing_ids = {
+            neighbor
+            for neighbor_list in neighbors.values()
+            for neighbor in neighbor_list
+            if neighbor not in neighbors
+        }
+
+        if missing_ids:
+            neighbors = neighbors.copy()
+            neighbors.update({node: [] for node in missing_ids})
+
+            if weights:
+                weights = weights.copy()
+                weights.update({node: [] for node in missing_ids})
         self.silence_warnings = silence_warnings
         self.transformations = {}
         self.neighbors = neighbors
