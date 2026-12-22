@@ -159,6 +159,8 @@ voronoi
    :toctree: generated/
 
    libpysal.cg.voronoi_frames
+   libpysal.cg.voronoi_skeleton
+   libpysal.cg.snap_to_targets
 
 
 sphere

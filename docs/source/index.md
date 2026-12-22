@@ -16,6 +16,7 @@ installation
 Graphs  <user-guide/graph/intro>
 Kernels <user-guide/kernels>
 Weights <user-guide/weights/intro>
+Voronoi Skeletons <user-guide/skeleton>
 Datasets <user-guide/data/examples>
 references
 ```
