@@ -9,10 +9,14 @@ from ..skeleton import _clip, _is_within, snap_to_targets, voronoi_skeleton
 
 
 def assert_same_geometries(observed, expected, tolerance=1e-6):
-    """Compare geometries, ignoring their order and direction."""
+    """Compare geometries, ignoring their order, direction and redundant vertices.
+
+    Collinear vertices are removed as their presence depends on the version of GEOS.
+    Since 3.15, union merges lines, allowing simplify to drop the vertex between them.
+    """
     assert len(observed) == len(expected)
-    unmatched = list(shapely.normalize(expected))
-    for geom in shapely.normalize(observed):
+    unmatched = list(shapely.normalize(shapely.simplify(expected, tolerance)))
+    for geom in shapely.normalize(shapely.simplify(observed, tolerance)):
         match = [i for i, e in enumerate(unmatched) if geom.equals_exact(e, tolerance)]
         assert match, f"Unexpected geometry: {geom}"
         unmatched.pop(match[0])
