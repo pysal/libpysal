@@ -51,26 +51,13 @@ def ODW(Wo, Wd, transform="r", silence_warnings=True):
     array([0.  , 0.  , 0.  , 0.  , 0.  , 0.25, 0.25, 0.  , 0.  , 0.25, 0.25,
            0.  , 0.  , 0.  , 0.  , 0.  ])
     """
-    if Wo.transform != "b":
-        try:
-            Wo.tranform = "b"
-        except:  # noqa: E722
-            raise AttributeError(
-                "Wo is not binary and cannot be transformed to "
-                "binary. Wo must be binary or suitably transformed to binary."
-            ) from None
-    if Wd.transform != "b":
-        try:
-            Wd.tranform = "b"
-        except:  # noqa: E722
-            raise AttributeError(
-                "Wd is not binary and cannot be transformed to "
-                "binary. Wd must be binary or suitably transformed to binary."
-            ) from None
-    wo = Wo.sparse
+    # binarize copies, so that Wo and Wd are not modified
+    wo = Wo.sparse.copy()
     wo.eliminate_zeros()
-    wd = Wd.sparse
+    wo.data[:] = 1
+    wd = Wd.sparse.copy()
     wd.eliminate_zeros()
+    wd.data[:] = 1
     ww = kron(wo, wd, format="csr")
     ww.eliminate_zeros()
     ww = WSP(ww).to_W(silence_warnings=silence_warnings)
@@ -152,7 +139,7 @@ def netW(link_list, share="A", transform="r", **kwargs):
             else:
                 raise AttributeError("Parameter 'share' must be 'O', 'D', 'OD', or 'C'")
     net_w = W(neighbors, **kwargs)
-    net_w.tranform = transform
+    net_w.transform = transform
     return net_w
 
 

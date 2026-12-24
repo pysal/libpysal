@@ -4,6 +4,7 @@ import numpy as np
 
 from ..spintW import ODW, mat2L, netW, vecW
 from ..util import lat2W
+from ..weights import W
 
 
 class TestODWeights:
@@ -307,6 +308,20 @@ class TestODWeights:
         w = ODW(self.O, self.D)
         np.testing.assert_allclose(self.ODW, w.full()[0])
 
+    def test_od_weights_not_binary(self):
+        origins = lat2W(2, 2)
+        origins = W(origins.neighbors, {i: [1.0, 5.0] for i in origins.neighbors})
+        dests = lat2W(2, 2)
+        dests.transform = "r"
+        for transform, scale in (("r", 1), ("b", 4)):
+            od_w = ODW(origins, dests, transform=transform)
+            np.testing.assert_allclose(od_w.sparse.toarray(), self.ODW * scale)
+        # the inputs are not modified
+        assert origins.transform == "O"
+        assert origins.sparse.max() == 5
+        assert dests.transform == "R"
+        assert dests.sparse.max() == 0.5
+
 
 class TestNetW:
     def setup_method(self):
@@ -413,29 +428,34 @@ class TestNetW:
         self.edge_list = [(0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1)]
 
     def test_net_od(self):
-        netw_od = netW(self.link_list, share="OD")
+        netw_od = netW(self.link_list, share="OD", transform="b")
         np.testing.assert_allclose(netw_od.full()[0], self.OD)
 
     def test_net_o(self):
-        netw_o = netW(self.link_list, share="O")
+        netw_o = netW(self.link_list, share="O", transform="b")
         np.testing.assert_allclose(netw_o.full()[0], self.O)
 
     def test_net_d(self):
-        netw_d = netW(self.link_list, share="D")
+        netw_d = netW(self.link_list, share="D", transform="b")
         np.testing.assert_allclose(netw_d.full()[0], self.D)
 
     def test_net_c(self):
-        netw_c = netW(self.link_list, share="C")
+        netw_c = netW(self.link_list, share="C", transform="b")
         np.testing.assert_allclose(netw_c.full()[0], self.C)
 
     def test_net_all(self):
-        netw_all = netW(self.link_list, share="A")
+        netw_all = netW(self.link_list, share="A", transform="b")
         np.testing.assert_allclose(netw_all.full()[0], self._all)
 
     def test_mat2_l(self):
         mat = np.array([[0, 1, 1], [1, 0, 1], [1, 1, 0]])
         edge_list = mat2L(mat)
         assert edge_list == self.edge_list
+
+    def test_net_transform(self):
+        net_w = netW(self.link_list, share="O")
+        assert net_w.transform == "R"
+        np.testing.assert_allclose(net_w.sparse.toarray(), self.O / 2)
 
 
 class TestVecW:
