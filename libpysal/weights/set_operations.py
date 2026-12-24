@@ -324,7 +324,9 @@ def w_symmetric_difference(w1, w2, w_shape="all", constrained=True, **kwargs):
             neighbors[i] = []
 
     if constrained or w_shape == "min":
-        constrained_keys = set(w1.neighbors.keys()).difference(set(w2.neighbors.keys()))
+        constrained_keys = set(w1.neighbors.keys()).symmetric_difference(
+            set(w2.neighbors.keys())
+        )
         island_keys = set(neighbors.keys()).difference(constrained_keys)
         for i in island_keys:
             neighbors[i] = []

@@ -3,9 +3,11 @@
 # ruff: noqa: N999
 
 import numpy as np
+import pytest
 
 from .. import set_operations
 from ..util import block_weights, lat2W
+from ..weights import W
 
 
 class TestSetOperations:
@@ -50,6 +52,18 @@ class TestSetOperations:
         assert set(w1.neighbors[15]) == {10, 11, 14}
         assert set(w2.neighbors[15]) == {11, 14, 19}
         assert set(w3.neighbors[15]) == {10, 19}
+
+    @pytest.mark.parametrize("w_shape", ["all", "min"])
+    def test_w_symmetric_difference_constrained(self, w_shape):
+        """The result should not depend on the order of the weights"""
+        w1 = W({0: [1], 1: [0, 2], 2: [1]})
+        w2 = W({2: [3], 3: [2, 4], 4: [3]})
+        expected = {0: {1}, 1: {0}, 3: {4}, 4: {3}}
+        if w_shape == "all":
+            expected[2] = set()
+        for left, right in ((w1, w2), (w2, w1)):
+            w3 = set_operations.w_symmetric_difference(left, right, w_shape)
+            assert {i: set(n) for i, n in w3.neighbors.items()} == expected
 
     def test_w_subset(self):
         """Unit test"""
