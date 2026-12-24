@@ -498,13 +498,13 @@ def w_clip(w1, w2, outSP=True, **kwargs):  # noqa: N803
 
     from .util import WSP2W
 
-    if not w1.id_order:
-        w1.id_order = None
-    id_order = w1.id_order
+    id_order = None
     if not issparse(w1):
+        id_order = w1.id_order
         w1 = w1.sparse
     if not issparse(w2):
         w2 = w2.sparse
+    w2 = w2.copy()  # do not modify the weights of the caller
     w2.data = ones(w2.data.shape)
     wc = w1.multiply(w2)
     wc = WSP(wc, id_order=id_order)

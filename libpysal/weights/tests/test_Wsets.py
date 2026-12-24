@@ -83,3 +83,17 @@ class TestSetOperations:
 
         wc = set_operations.w_clip(w1, w2, outSP=False)
         np.testing.assert_array_equal(wcs.sparse.toarray(), wc.full()[0])
+
+    def test_w_clip_inputs(self):
+        """The inputs can be sparse, and are not modified"""
+        w1 = lat2W(3, 2, rook=False)
+        w1.transform = "R"
+        w2 = block_weights(["r1", "r2", "r1", "r1", "r1", "r2"])
+        w2.transform = "R"
+        w2_before = w2.sparse.toarray()
+        expected = w1.sparse.toarray() * (w2_before > 0)
+
+        for left, right in ((w1, w2), (w1.sparse, w2.sparse)):
+            wc = set_operations.w_clip(left, right)
+            np.testing.assert_allclose(wc.sparse.toarray(), expected)
+            np.testing.assert_array_equal(w2.sparse.toarray(), w2_before)
