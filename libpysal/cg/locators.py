@@ -726,13 +726,13 @@ class PolygonLocator:
         >>> len(n)
         2
         """
-        n = self._locator
-        for polygon in n:
+        n = []
+        for polygon in self._locator:
             points = polygon.vertices
             pl = BruteForcePointLocator(points)
             pts = pl.region(region_rect)
-            if len(pts) == 0:
-                n.remove(polygon)
+            if len(pts) > 0:
+                n.append(polygon)
         return n
 
     def contains_point(self, point):

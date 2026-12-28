@@ -34,6 +34,13 @@ class TestPolygonLocator:
         res = self.pl.inside(qr)
         assert len(res) == 0
 
+    def test_region(self):
+        res = self.pl.region(Rectangle(20, 20, 30, 30))
+        assert res == []
+        # the locator still holds all its polygons after a query
+        res = self.pl.region(Rectangle(0, 0, 4, 10))
+        assert res == self.polygons[:2]
+
     def test_inside(self):
         qr = Rectangle(3, 3, 5, 5)
         res = self.pl.inside(qr)
