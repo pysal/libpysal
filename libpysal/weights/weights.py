@@ -551,7 +551,7 @@ class W:
         """Store whether the adjacency matrix is fully connected."""
         if "n_components" not in self._cache:
             self._n_components, self._component_labels = connected_components(
-                self.sparse
+                self._build_sparse_array()
             )
             self._cache["n_components"] = self._n_components
             self._cache["component_labels"] = self._component_labels
@@ -562,7 +562,7 @@ class W:
         """Store the graph component in which each observation falls."""
         if "component_labels" not in self._cache:
             self._n_components, self._component_labels = connected_components(
-                self.sparse
+                self._build_sparse_array()
             )
             self._cache["n_components"] = self._n_components
             self._cache["component_labels"] = self._component_labels
@@ -570,6 +570,10 @@ class W:
 
     def _build_sparse(self):
         """Construct the sparse attribute."""
+        return scipy.sparse.csr_matrix(self._build_sparse_array())
+
+    def _build_sparse_array(self):
+        """Construct the weights as a sparse array."""
 
         row = []
         col = []
@@ -583,8 +587,7 @@ class W:
         row = np.array(row)
         col = np.array(col)
         data = np.array(data)
-        s = scipy.sparse.csr_matrix((data, (row, col)), shape=(self.n, self.n))
-        return s
+        return scipy.sparse.csr_array((data, (row, col)), shape=(self.n, self.n))
 
     @property
     def id2i(self):
@@ -1298,7 +1301,7 @@ class W:
         >>> ids
         ['first', 'second', 'third']
         """
-        wfull = self.sparse.toarray()
+        wfull = self._build_sparse_array().toarray()
         keys = list(self.neighbors.keys())
         if self.id_order:
             keys = self.id_order
