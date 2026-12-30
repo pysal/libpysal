@@ -131,7 +131,7 @@ class GraphSummary:
     number of connected components:                              2
     number of isolates:                                          1
     number of non-zero edges:                                   10
-    Percentage of non-zero edges:                           44.00%
+    Percentage of non-zero edges:                           40.00%
     number of asymmetries:                                       0
     --------------------------------------------------------------
     Cardinalities

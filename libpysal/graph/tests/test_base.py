@@ -897,7 +897,9 @@ class TestBase:
         assert graph.Graph(self.adjacency_int_binary).n == 9
 
     def test_pct_nonzero(self):
-        assert self.g_int.pct_nonzero == 26.0
+        # 25 nonzero weights between 10 nodes, one of them an isolate
+        assert self.g_int.pct_nonzero == 25.0
+        assert self.g_int.pct_nonzero == self.g_int.to_W().pct_nonzero
         assert graph.Graph(self.adjacency_int_binary).pct_nonzero == pytest.approx(
             11.1111111111
         )
@@ -905,6 +907,11 @@ class TestBase:
     def test_nonzero(self):
         assert self.g_int.nonzero == 25
         assert graph.Graph(self.adjacency_int_binary).nonzero == 9
+
+    def test_nonzero_negative_weights(self):
+        g = graph.Graph.from_arrays([0, 0, 1, 2], [1, 2, 0, 2], [-1, 2, -1, 0])
+        assert g.nonzero == 3
+        assert g.pct_nonzero == pytest.approx(100 * 3 / 9)
 
     def test_index_pairs(self):
         focal, neighbor = self.g_str.index_pairs

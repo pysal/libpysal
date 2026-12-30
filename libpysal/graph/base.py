@@ -2081,13 +2081,12 @@ class Graph(SetOpsMixin):
     @cached_property
     def pct_nonzero(self):
         """Percentage of nonzero weights."""
-        p = 100.0 * self.sparse.nnz / (1.0 * self.n**2)
-        return p
+        return 100.0 * self.nonzero / self.n**2
 
     @cached_property
     def nonzero(self):
         """Number of nonzero weights."""
-        return (self._adjacency > 0).sum()
+        return (self._adjacency != 0).sum()
 
     @cached_property
     def index_pairs(self):
@@ -2227,7 +2226,7 @@ class Graph(SetOpsMixin):
         Number of connected components:                              2
         Number of isolates:                                          1
         Number of non-zero edges:                                   10
-        Percentage of non-zero edges:                           44.00%
+        Percentage of non-zero edges:                           40.00%
         Number of asymmetries:                                       0
         --------------------------------------------------------------
         Cardinalities
