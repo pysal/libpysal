@@ -111,3 +111,48 @@ class TestAlphaShapes:
 
         assert (outside == 0).all()
         np.testing.assert_array_equal(within, np.arange(30))
+
+    def test_qhull_options_ill_conditioned(self):
+        import pytest
+        from scipy.spatial import QhullError
+
+        collinear = np.column_stack(
+            (np.arange(6, dtype=float), np.arange(6, dtype=float))
+        )
+        coincident = np.zeros((6, 2))
+        two_coincident = np.vstack((np.zeros((3, 2)), np.ones((3, 2))))
+        col_and_coi = np.vstack((collinear, coincident))
+        nearly_collinear = np.array(
+            [[0.0, 0.0], [1.0, 0.0], [2.0, 0.0], [3.0, 0.0], [1.5, 1e-17]]
+        )
+
+        for pts in (
+            collinear,
+            coincident,
+            two_coincident,
+            col_and_coi,
+            nearly_collinear,
+        ):
+            with pytest.raises(QhullError):
+                alpha_shape_auto(pts)
+            poly = alpha_shape_auto(pts, qhull_options="QJ")
+            assert isinstance(poly, geometry.Polygon)
+            assert poly.is_empty
+            poly_r, radius, circles = alpha_shape_auto(
+                pts, return_circles=True, qhull_options="QJ"
+            )
+            assert isinstance(poly_r, geometry.Polygon)
+            assert radius == 0
+            assert circles == []
+
+            shapes = alpha_shape(pts, 0.5, qhull_options="QJ")
+            assert len(shapes) == 0
+
+        # Non-degenerate points mixed with coincident duplicates produce a valid hull
+        good = np.array([[0.2, 0.8], [0.8, 0.2], [0.9, 0.9], [0.1, 0.3], [0.5, 0.6]])
+        mixed = np.vstack((coincident, good))
+        mixed_poly = alpha_shape_auto(mixed, qhull_options="QJ")
+        assert isinstance(mixed_poly, geometry.Polygon)
+        assert not mixed_poly.is_empty
+        mixed_shapes = alpha_shape(mixed, 0.1, qhull_options="QJ")
+        assert len(mixed_shapes) >= 1
