@@ -338,7 +338,5 @@ class Arc_KDTree(temp_KDTree):
         max_distance = sphere.arcdist2linear(max_distance, self.radius) + FLOAT_EPS * 3
         d = temp_KDTree.sparse_distance_matrix(self, other, max_distance)
         d = d.tocoo()
-        # print d.data
-        a2l = lambda x: sphere.linear2arcdist(x, self.radius)  # noqa: E731
-        # print map(a2l,d.data)
-        return scipy.sparse.coo_matrix((list(map(a2l, d.data)), (d.row, d.col))).todok()
+        d.data[:] = [sphere.linear2arcdist(x, self.radius) for x in d.data]
+        return d.todok()
