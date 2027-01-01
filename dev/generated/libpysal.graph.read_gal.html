@@ -775,6 +775,18 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#libpysal.graph.read_gal.encoding" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="libpysal.graph.read_gal.encoding (Python parameter) — encoding of the file, e.g."><span>encoding</span></span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1140,6 +1152,18 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#libpysal.graph.read_gal.encoding" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="libpysal.graph.read_gal.encoding (Python parameter) — encoding of the file, e.g."><span>encoding</span></span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1197,14 +1221,17 @@
 <h1 id="libpysal-graph-read-gal">libpysal.graph.read_gal<a class="headerlink" href="#libpysal-graph-read-gal" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight py" id="libpysal.graph.read_gal">
-<span class="sig-prename descclassname"><span class="pre">libpysal.graph.</span></span><span class="sig-name descname"><span class="pre">read_gal</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#libpysal.graph.read_gal.path" title="libpysal.graph.read_gal.path (Python parameter) — path to a file"><span class="n"><span class="pre">path</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pysal/libpysal/blob/main/libpysal/graph/base.py#L3156-L3177"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#libpysal.graph.read_gal" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">libpysal.graph.</span></span><span class="sig-name descname"><span class="pre">read_gal</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#libpysal.graph.read_gal.path" title="libpysal.graph.read_gal.path (Python parameter) — path to a file"><span class="n"><span class="pre">path</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#libpysal.graph.read_gal.encoding" title="libpysal.graph.read_gal.encoding (Python parameter) — encoding of the file, e.g."><span class="n"><span class="pre">encoding</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'utf-8'</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pysal/libpysal/blob/main/libpysal/graph/base.py#L3160-L3184"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#libpysal.graph.read_gal" title="Link to this definition">¶</a></dt>
 <dd><p>Read Graph from a GAL file</p>
-<p>The reader tries to infer the dtype of IDs. In case of unsuccessful
-casting to int, it will fall back to string.</p>
+<p>The reader tries to infer the dtype of IDs. In case of unsuccessful casting
+to int, it will fall back to string.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="libpysal.graph.read_gal-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#libpysal.graph.read_gal-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
 <dt id="libpysal.graph.read_gal.path"><span class="sig-name descname">path</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#libpysal.graph.read_gal.path" title="Permalink to this definition">¶</a></dt><dd><p>path to a file</p>
+</dd>
+<dt id="libpysal.graph.read_gal.encoding"><span class="sig-name descname">encoding</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, default &quot;utf-8&quot;</span></span><a class="headerlink" href="#libpysal.graph.read_gal.encoding" title="Permalink to this definition">¶</a></dt><dd><p>encoding of the file, e.g. “cp1252” for a file written with a Windows
+locale encoding</p>
 </dd>
 </dl>
 </dd>
