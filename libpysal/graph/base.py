@@ -2528,7 +2528,7 @@ class Graph(SetOpsMixin):
         """
         _to_parquet(self, path, **kwargs)
 
-    def to_gal(self, path):
+    def to_gal(self, path, encoding="utf-8"):
         """Save Graph to a GAL file
 
         Graph is serialized to the GAL file format.
@@ -2537,6 +2537,8 @@ class Graph(SetOpsMixin):
         ----------
         path : str
             path to the GAL file
+        encoding : str, default "utf-8"
+            encoding used to write the file
 
         See also
         --------
@@ -2560,9 +2562,9 @@ class Graph(SetOpsMixin):
         >>> contiguity = graph.Graph.build_contiguity(nybb)
         >>> contiguity.to_gal("contiguity.gal")
         """
-        _to_gal(self, path)
+        _to_gal(self, path, encoding=encoding)
 
-    def to_gwt(self, path):
+    def to_gwt(self, path, encoding="utf-8"):
         """Save Graph to a GWT file
 
         Graph is serialized to the GWT file format.
@@ -2571,6 +2573,8 @@ class Graph(SetOpsMixin):
         ----------
         path : str
             path to the GWT file
+        encoding : str, default "utf-8"
+            encoding of the GWT file
 
         See also
         --------
@@ -2594,7 +2598,7 @@ class Graph(SetOpsMixin):
         >>> contiguity = graph.Graph.build_contiguity(nybb).transform("r")
         >>> contiguity.to_gwt("contiguity.gwt")
         """
-        _to_gwt(self, path)
+        _to_gwt(self, path, encoding=encoding)
 
     def to_networkx(self):
         """Convert Graph to a ``networkx`` graph.
@@ -3153,16 +3157,19 @@ def read_parquet(path, **kwargs):
     return graph_obj
 
 
-def read_gal(path):
+def read_gal(path, encoding="utf-8"):
     """Read Graph from a GAL file
 
-    The reader tries to infer the dtype of IDs. In case of unsuccessful
-    casting to int, it will fall back to string.
+    The reader tries to infer the dtype of IDs. In case of unsuccessful casting
+    to int, it will fall back to string.
 
     Parameters
     ----------
     path : str
         path to a file
+    encoding : str, default "utf-8"
+        encoding of the file, e.g. "cp1252" for a file written with a Windows
+        locale encoding
 
     Returns
     -------
@@ -3173,17 +3180,20 @@ def read_gal(path):
     --------
     >>> graph.read_parquet("contiguity.gal")
     """
-    neighbors = _read_gal(path)
+    neighbors = _read_gal(path, encoding=encoding)
     return Graph.from_dicts(neighbors)
 
 
-def read_gwt(path):
+def read_gwt(path, encoding="utf-8"):
     """Read Graph from a GWT file
 
     Parameters
     ----------
     path : str
         path to a file
+    encoding : str, default "utf-8"
+        encoding of the file, e.g. "cp1252" for a file written with a Windows
+        locale encoding
 
     Returns
     -------
@@ -3194,5 +3204,5 @@ def read_gwt(path):
     --------
     >>> graph.read_parquet("contiguity.gwt")
     """
-    head, tail, weight = _read_gwt(path)
+    head, tail, weight = _read_gwt(path, encoding=encoding)
     return Graph.from_arrays(head, tail, weight)
