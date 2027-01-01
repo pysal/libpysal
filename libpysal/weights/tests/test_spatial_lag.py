@@ -1,4 +1,8 @@
 import numpy as np
+import pytest
+from scipy import sparse
+
+from libpysal.graph import Graph
 
 from ..spatial_lag import lag_categorical, lag_spatial
 from ..util import lat2W
@@ -35,6 +39,20 @@ class TestSpatialLag:
         yl = lag_spatial(w, y)
         ylc = np.array([2.0, 2.0, 3.0, 3.33333333, 4.0, 4.66666667, 5.0, 6.0, 6.0])
         np.testing.assert_array_almost_equal(yl, ylc)
+
+    def test_lag_spatial_graph(self):
+        graph = Graph.from_W(self.w)
+        np.testing.assert_array_equal(lag_spatial(graph, self.y), [1, 2, 1])
+
+    @pytest.mark.parametrize(
+        "factory", [sparse.csr_matrix, sparse.csr_array, sparse.coo_array]
+    )
+    def test_lag_spatial_sparse(self, factory):
+        # Asymmetric weights, including one location with no neighbors.
+        w = factory([[0, 0.5, 2], [1, 0, 0], [0, 0, 0]])
+        y = np.array([[2, 3], [4, 5], [8, 7]])
+        np.testing.assert_array_equal(lag_spatial(w, y[:, 0]), [18, 2, 0])
+        np.testing.assert_array_equal(lag_spatial(w, y), [[18, 16.5], [2, 3], [0, 0]])
 
     def test_lag_categorical(self):
         yl = lag_categorical(self.wlat, self.ycat)
