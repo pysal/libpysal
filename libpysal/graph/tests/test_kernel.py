@@ -15,6 +15,8 @@ import geopandas
 import numpy as np
 import pandas as pd
 import pytest
+import scipy
+from packaging.version import Version
 from scipy import sparse, spatial
 from shapely import Point
 
@@ -725,7 +727,14 @@ def test_precomputed_coincident():
         [[0, 0], [0, 0], [0, 0], [1, 0.1], [0.35, 1.1], [-1, 0.45], [0.1, -1.05]]
     )
     tree = spatial.KDTree(coords)
-    sp = sparse.csr_array(tree.sparse_distance_matrix(tree, 10))
+    if Version(scipy.__version__) >= Version("1.18"):
+        sp = sparse.csr_array(
+            tree.sparse_distance_matrix(tree, 10, output_type="coo_array")
+        )
+    else:
+        sp = sparse.csr_array(
+            tree.sparse_distance_matrix(tree, 10, output_type="coo_matrix")
+        )
     head, _, _ = _kernel(
         sp,
         bandwidth=5,

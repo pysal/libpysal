@@ -2299,7 +2299,7 @@ class Graph(SetOpsMixin):
                 bweight = self.adjacency.loc[tail, head]
             except KeyError:
                 if intersection:
-                    new_adj.drop((head, tail), inplace=True)
+                    new_adj = new_adj.drop((head, tail))
                 else:
                     new_adj.loc[tail, head] = fweight
                 continue

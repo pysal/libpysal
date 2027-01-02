@@ -14,6 +14,7 @@ import geopandas
 import numpy
 import pytest
 import shapely
+from packaging.version import Version
 
 from libpysal.graph._contiguity import (
     _block_contiguity,
@@ -370,8 +371,13 @@ def test_fuzzy_contiguity(nybb):
         )
 
     # kwargs
+    kws = (
+        {"quad_segs": 2}
+        if Version(geopandas.__version__) >= Version("1.2.0")
+        else {"resolution": 2}
+    )
     head, tail, weight = _fuzzy_contiguity(
-        nybb.set_index("intID"), nybb["intID"], buffer=5000, resolution=2
+        nybb.set_index("intID"), nybb["intID"], buffer=5000, **kws
     )
     numpy.testing.assert_array_equal(
         head,
