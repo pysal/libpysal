@@ -22,7 +22,6 @@ new Graph class from W should see the
 | [`n`](#libpysal.graph.Graph.n)                         |  builtins.int    |
 | [`n_components`](#libpysal.graph.Graph.n_components)   |  builtins.int    |
 | [`neighbors`](#libpysal.graph.Graph.neighbors)         |  builtins.dict   |
-| [`pct_nonzero`](#libpysal.graph.Graph.pct_nonzero)     |  builtins.float  |
 | [`plot`](#libpysal.graph.Graph.plot)                   |  builtins.method |
 | [`to_networkx`](#libpysal.graph.Graph.to_networkx)     |  builtins.method |
 | [`weights`](#libpysal.graph.Graph.weights)             |  builtins.dict   |
@@ -37,6 +36,7 @@ new Graph class from W should see the
 | cardinalities    | [`builtins.dict`](#libpysal.weights.W.cardinalities)         | [`pandas.Series`](#libpysal.graph.Graph.cardinalities)        |
 | component_labels | [`numpy.ndarray`](#libpysal.weights.W.component_labels)      | [`pandas.Series`](#libpysal.graph.Graph.component_labels)     |
 | nonzero          | [`builtins.int`](#libpysal.weights.W.nonzero)                | [`numpy.int64`](#libpysal.graph.Graph.nonzero)                |
+| pct_nonzero      | [`builtins.float`](#libpysal.weights.W.pct_nonzero)          | [`numpy.float64`](#libpysal.graph.Graph.pct_nonzero)          |
 | sparse           | [`scipy.sparse._csr.csr_matrix`](#libpysal.weights.W.sparse) | [`scipy.sparse._csr.csr_array`](#libpysal.graph.Graph.sparse) |
 | transform        | [`builtins.str`](#libpysal.weights.W.transform)              | [`builtins.method`](#libpysal.graph.Graph.transform)          |
 
