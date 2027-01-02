@@ -19,7 +19,7 @@ class TestSummary:
         assert self.summary.n_components == 2
         assert self.summary.n_isolates == 1
         assert self.summary.nonzero == 10
-        assert self.summary.pct_nonzero == 44.0
+        assert self.summary.pct_nonzero == 40.0
         assert self.summary.n_asymmetries == 0
         assert self.summary.cardinalities_mean == 2.0
         assert self.summary.cardinalities_std == 1.224744871391589
@@ -58,7 +58,7 @@ Number of edges:                                            10
 Number of connected components:                              2
 Number of isolates:                                          1
 Number of non-zero edges:                                   10
-Percentage of non-zero edges:                           44.00%
+Percentage of non-zero edges:                           40.00%
 Number of asymmetries:                                       0
 --------------------------------------------------------------
 Cardinalities
@@ -115,7 +115,7 @@ G'G + GG:                                               20.000
                 </tr>
                 <tr>
                     <td>Percentage of non-zero edges:</td>
-                    <td>      44.00%</td>
+                    <td>      40.00%</td>
                 </tr>
                 <tr>
                     <td>Number of asymmetries:</td>
