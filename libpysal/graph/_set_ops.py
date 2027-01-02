@@ -187,7 +187,8 @@ class SetOpsMixin:
     def isomorphic(self, right):
         """
         Check that two graphs are isomorphic. This requires that a re-labelling
-        can be found to convert one graph into the other graph. Requires networkx.
+        can be found to convert one graph into the other graph. Directed and
+        undirected graphs are never isomorphic to each other. Requires networkx.
         """
         try:
             import networkx as nx
@@ -199,9 +200,11 @@ class SetOpsMixin:
         nxleft = self.to_networkx()
         nxright = right.to_networkx()
 
-        if not nx.faster_could_be_isomorphic(
-            nxleft, nxright
-        ) or not nx.could_be_isomorphic(nxleft, nxright):
+        if nxleft.is_directed() != nxright.is_directed():
             return False
-        else:
-            return nx.is_isomorphic(nxleft, nxright)
+        if not nx.faster_could_be_isomorphic(nxleft, nxright):
+            return False
+        # The triangle and clique checks only support undirected graphs.
+        if not nxleft.is_directed() and not nx.could_be_isomorphic(nxleft, nxright):
+            return False
+        return nx.is_isomorphic(nxleft, nxright)
