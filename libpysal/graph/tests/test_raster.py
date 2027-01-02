@@ -68,3 +68,19 @@ class TestRaster:
         # the order may be different but shall be align-able
         a, b = xarray.align(da2, self.da2)
         xarray.testing.assert_equal(a, b)
+
+    def test_generate_da_without_index_names(self):
+        g2 = graph.Graph.build_raster_contiguity(self.da2, rook=True)
+        # set operations do not keep the xarray index names
+        g2 = g2.intersection(g2)
+        with pytest.warns(UserWarning, match="does not store xarray index names"):
+            da2 = g2.generate_da(self.da2.data.flatten())
+        expected = self.da2.squeeze("band").sortby(["y", "x"])
+        np.testing.assert_array_equal(da2.squeeze().values, expected.values)
+
+    def test_copy_keeps_index_names(self):
+        g2 = graph.Graph.build_raster_contiguity(self.da2, rook=True)
+        assert g2.copy()._xarray_index_names == g2._xarray_index_names
+        # transform returns a copy if the Graph is already transformed
+        g2_r = g2.transform("r").transform("r")
+        assert g2_r._xarray_index_names == g2._xarray_index_names

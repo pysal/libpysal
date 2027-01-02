@@ -193,11 +193,14 @@ class Graph(SetOpsMixin):
         Graph
             libpysal.graph.Graph as a copy of the original
         """
-        return Graph(
+        copied = Graph(
             self._adjacency.copy(deep=deep),
             transformation=self.transformation,
             is_sorted=True,
         )
+        if hasattr(self, "_xarray_index_names"):
+            copied._xarray_index_names = self._xarray_index_names
+        return copied
 
     @cached_property
     def adjacency(self):
