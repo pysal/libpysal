@@ -374,7 +374,7 @@ def test_fuzzy_contiguity(nybb):
     kws = (
         {"quad_segs": 2}
         if Version(geopandas.__version__) >= Version("1.2.0")
-        else {"resulution": 2}
+        else {"resolution": 2}
     )
     head, tail, weight = _fuzzy_contiguity(
         nybb.set_index("intID"), nybb["intID"], buffer=5000, **kws
