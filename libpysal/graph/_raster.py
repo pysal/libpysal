@@ -131,6 +131,7 @@ def _generate_da(g, y):
         warn(
             "Graph does not store xarray index names. "
             "The output may not align with the original DataArray.",
+            UserWarning,
             stacklevel=3,
         )
         names = None
