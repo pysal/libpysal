@@ -1752,3 +1752,20 @@ def test_describe_empty_quantile_interval(statistics):
     expected.loc["z", expected.columns.intersection(["count", "sum", "nunique"])] = 0
     result = g.describe(values, q=(45, 55), statistics=statistics)
     pd.testing.assert_frame_equal(result, expected, check_dtype=False)
+
+
+def test_from_dicts_matches_weights_by_key():
+    neighbors = {"a": ["b", "c"], "b": ["a"], "c": ["a"], "d": []}
+    weights = {"d": [], "c": [4], "b": [3], "a": [1, 2]}
+
+    g = graph.Graph.from_dicts(neighbors, weights)
+
+    assert g["a"].to_dict() == {"b": 1, "c": 2}
+    assert g["b"].to_dict() == {"a": 3}
+    assert g["c"].to_dict() == {"a": 4}
+    assert g.isolates.tolist() == ["d"]
+
+
+def test_from_dicts_different_keys():
+    with pytest.raises(ValueError, match="need to have the same keys"):
+        graph.Graph.from_dicts({"a": ["b"], "b": ["a"]}, {"a": [1], "c": [1]})
