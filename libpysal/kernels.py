@@ -19,7 +19,7 @@ Available kernels:
     - ``tricube``
     - ``cosine``
     - ``exponential``
-    - ``boxcar`` (uniform)
+    - ``boxcar`` (also available as ``uniform`` or ``discrete``)
     - ``identity`` (raw distances)
 
 Mathematical Formulation
@@ -249,6 +249,7 @@ _kernel_functions = {
     "cosine": _cosine,
     "boxcar": _boxcar,
     "discrete": _boxcar,
+    "uniform": _boxcar,
     "exponential": _exponential,
     "identity": _identity,
     None: _identity,
@@ -267,7 +268,8 @@ def kernel(distances, bandwidth, kernel="gaussian", taper=True, decay=False):
     kernel : str or callable, optional
         The kernel function to use. If a string, must be one of the predefined
         kernel names: 'triangular', 'parabolic', 'gaussian', 'bisquare',
-        'tricube', 'cosine', 'boxcar', 'discrete', 'exponential', 'identity'.
+        'tricube', 'cosine', 'boxcar', 'discrete', 'uniform', 'exponential',
+        'identity'. 'discrete' and 'uniform' are aliases of 'boxcar'.
         If callable, it should have the signature `(distances, bandwidth)`.
         If None, the 'identity' kernel is used.
     taper : bool (default: True)

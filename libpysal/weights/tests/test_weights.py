@@ -1,5 +1,6 @@
 import os
 import tempfile
+import warnings
 
 import geopandas
 import numpy as np
@@ -394,6 +395,14 @@ class TestW:
         disco = {0: [1], 1: [0], 2: [3], 3: [2]}
         disco = W(disco)
         assert disco.n_components == 2
+
+    def test_connected_components_no_deprecation(self):
+        # Creating a W checks connectivity, which shouldn't use deprecated matrices
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+            w = W({0: [1], 1: [0, 2], 2: [1]})
+            assert w.n_components == 1
+            np.testing.assert_array_equal(w.component_labels, [0, 0, 0])
 
     def test_roundtrip_write(self):
         with tempfile.TemporaryDirectory() as tmpdir:

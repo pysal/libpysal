@@ -193,7 +193,7 @@ class Arc_KDTree(temp_KDTree):
         d, i = temp_KDTree.query(
             self, self._toXYZ(x), k, eps=eps, distance_upper_bound=distance_upper_bound
         )
-        dims = len(d.shape)
+        dims = numpy.ndim(d)
         r = self.radius
         if dims == 0:
             return sphere.linear2arcdist(d, r), i

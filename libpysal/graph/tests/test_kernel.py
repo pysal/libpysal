@@ -224,7 +224,7 @@ def test_kernels(kernel, grocs):
     elif kernel == "cosine":
         assert weight.mean() == pytest.approx(0.1008306468068958)
         assert weight.max() == pytest.approx(0.7852455006403666)
-    elif kernel in ["boxcar", "discrete"]:
+    elif kernel in ["boxcar", "discrete", "uniform"]:
         assert weight.mean() == pytest.approx(0.2499540356683214)
         assert weight.max() == 1
     elif kernel in ["identity", None]:
@@ -651,7 +651,7 @@ def test_adaptive_bandwidth_basic():
 
 @pytest.mark.parametrize(
     "kernel",
-    ["bisquare", "boxcar", "triangular", "tricube", "cosine", "parabolic"],
+    ["bisquare", "boxcar", "uniform", "triangular", "tricube", "cosine", "parabolic"],
 )
 def test_compact_support_sparse_path_matches_dense(kernel):
     """Compact-support kernels with a fixed bandwidth should take the sparse path
