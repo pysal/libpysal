@@ -725,7 +725,9 @@ def test_precomputed_coincident():
         [[0, 0], [0, 0], [0, 0], [1, 0.1], [0.35, 1.1], [-1, 0.45], [0.1, -1.05]]
     )
     tree = spatial.KDTree(coords)
-    sp = sparse.csr_array(tree.sparse_distance_matrix(tree, 10))
+    sp = sparse.csr_array(
+        tree.sparse_distance_matrix(tree, 10, output_type="coo_array")
+    )
     head, _, _ = _kernel(
         sp,
         bandwidth=5,

@@ -2,6 +2,8 @@ import warnings
 
 import numpy
 import pandas
+import scipy
+from packaging.version import Version
 from scipy import optimize, sparse, spatial, stats
 
 from libpysal.kernels import _kernel_functions
@@ -209,11 +211,18 @@ def _kernel(
             ):
                 if tree is None or not isinstance(tree, spatial.KDTree):
                     tree = spatial.KDTree(coordinates)
-                d = sparse.csc_array(
-                    tree.sparse_distance_matrix(
-                        tree, bandwidth, output_type="coo_matrix"
+                if Version(scipy.__version__) >= Version("1.18"):
+                    d = sparse.csc_array(
+                        tree.sparse_distance_matrix(
+                            tree, bandwidth, output_type="coo_array"
+                        )
                     )
-                )
+                else:
+                    d = sparse.csc_array(
+                        tree.sparse_distance_matrix(
+                            tree, bandwidth, output_type="coo_matrix"
+                        )
+                    )
                 if exclude_self_weights:
                     d.setdiag(0)
                     d.eliminate_zeros()
@@ -417,7 +426,14 @@ def _distance_band(coordinates, threshold, ids=None, tree=None):
     )
     if tree is None or not isinstance(tree, spatial.KDTree):
         tree = spatial.KDTree(coordinates)
-    sp = sparse.csr_array(tree.sparse_distance_matrix(tree, threshold))
+    if Version(scipy.__version__) >= Version("1.18"):
+        sp = sparse.csr_array(
+            tree.sparse_distance_matrix(tree, threshold, output_type="coo_array")
+        )
+    else:
+        sp = sparse.csr_array(
+            tree.sparse_distance_matrix(tree, threshold, output_type="coo_matrix")
+        )
     return sp
 
 

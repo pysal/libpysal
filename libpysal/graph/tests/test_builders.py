@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from numpy.testing import assert_array_almost_equal
-from scipy.sparse import csr_matrix
+from scipy.sparse import csr_array
 from shapely import get_coordinates
 
 from libpysal import graph
@@ -266,7 +266,7 @@ class TestKernel:
         sklearn = pytest.importorskip("sklearn")
         df = gpd.read_file(geodatasets.get_path("nybb"))
         df = df.to_crs(df.estimate_utm_crs())
-        distmat = csr_matrix(
+        distmat = csr_array(
             sklearn.metrics.pairwise.euclidean_distances(get_coordinates(df.centroid))
         )
         g = graph.Graph.build_kernel(distmat, metric="precomputed", taper=False)
