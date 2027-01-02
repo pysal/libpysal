@@ -2985,6 +2985,8 @@ class Graph(SetOpsMixin):
         )
         result = grouper.apply(func, **kwargs)
         result.index = self.unique_ids
+        if not self.isolates.empty:
+            result.loc[self.isolates] = None
         if isinstance(result, pd.Series):
             result.name = None
         return result
