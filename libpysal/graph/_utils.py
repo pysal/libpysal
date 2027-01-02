@@ -162,6 +162,12 @@ def _neighbor_dict_to_edges(neighbors, weights=None):
     Convert a neighbor dict to a set of (head, tail, weight) edges, assuming
     that the any self-loops have a weight of zero.
     """
+    if weights is not None:
+        if weights.keys() != neighbors.keys():
+            raise ValueError("`neighbors` and `weights` need to have the same keys.")
+        # match weights to neighbors by key, the two dicts can be ordered differently
+        weights = {focal: weights[focal] for focal in neighbors}
+
     idxs = pd.Series(neighbors).explode()
     isolates = idxs.isna()
     if isolates.any():
