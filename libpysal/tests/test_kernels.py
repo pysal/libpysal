@@ -154,4 +154,45 @@ def test_kernel_taper(distances, bandwidth):
     np.testing.assert_array_almost_equal(result, expected)
 
 
+# --- Zero bandwidth (GH 981) ---
 
+# value of each kernel at a distance of zero, independent of bandwidth
+KERNEL_AT_ZERO = {
+    "triangular": 1,
+    "parabolic": 3 / 4,
+    "gaussian": 1 / np.sqrt(2 * np.pi),
+    "bisquare": 15 / 16,
+    "tricube": 70 / 81,
+    "cosine": np.pi / 4,
+    "boxcar": 1,
+    "discrete": 1,
+    "exponential": 1,
+}
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize("decay", [True, False])
+@pytest.mark.parametrize("taper", [True, False])
+@pytest.mark.parametrize("bandwidth", [0, 0.0, np.zeros(3)])
+@pytest.mark.parametrize("name", KERNEL_AT_ZERO)
+def test_kernel_zero_bandwidth(name, bandwidth, taper, decay):
+    result = kernels.kernel(
+        np.array([0.0, 0.0, 2.0]), bandwidth, kernel=name, taper=taper, decay=decay
+    )
+    at_zero = 1 if decay else KERNEL_AT_ZERO[name]
+    np.testing.assert_allclose(result, [at_zero, at_zero, 0], atol=1e-15)
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize("decay", [True, False])
+@pytest.mark.parametrize("name", KERNEL_AT_ZERO)
+def test_kernel_mixed_zero_bandwidth(name, decay):
+    """Zero bandwidths do not affect observations with a positive bandwidth."""
+    result = kernels.kernel(
+        np.array([0.0, 0.0, 1.0]),
+        np.array([0.0, 2.0, 2.0]),
+        kernel=name,
+        decay=decay,
+    )
+    positive = kernels.kernel(np.array([0.0, 1.0]), 2.0, kernel=name, decay=decay)
+    np.testing.assert_allclose(result, [positive[0], *positive])

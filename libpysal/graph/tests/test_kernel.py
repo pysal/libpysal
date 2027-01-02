@@ -743,3 +743,27 @@ def test_precomputed_coincident():
         exclude_self_weights=False,
     )
     np.testing.assert_array_equal(head, np.repeat(np.arange(7), 7))
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize("decay", [True, False])
+@pytest.mark.parametrize("kernel", ["gaussian", "bisquare", "boxcar"])
+def test_adaptive_bandwidth_coincident(kernel, decay):
+    """Coincident neighbors get the zero-distance weight if bandwidth is 0 (GH 981)"""
+    # the two nearest neighbors of each of the first three points are coincident
+    coords = np.array([[0, 0], [0, 0], [0, 0], [5, 5], [6, 5], [9, 9]])
+    distances = np.linalg.norm(coords[:, None] - coords[None], axis=2)
+    head, tail, weight = _kernel(
+        distances,
+        metric="precomputed",
+        k=2,
+        bandwidth="adaptive",
+        kernel=kernel,
+        decay=decay,
+    )
+    np.testing.assert_array_equal(head, np.repeat(np.arange(6), 2))
+    np.testing.assert_array_equal(tail[:6], [1, 2, 0, 2, 0, 1])
+    assert (head != tail).all()
+    at_zero = 1 if decay else _kernel_functions[kernel](np.array([0.0]), 1.0).item()
+    np.testing.assert_allclose(weight[:6], at_zero)
+    assert np.isfinite(weight).all()
