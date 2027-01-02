@@ -371,7 +371,7 @@ def test_fuzzy_contiguity(nybb):
 
     # kwargs
     head, tail, weight = _fuzzy_contiguity(
-        nybb.set_index("intID"), nybb["intID"], buffer=5000, resolution=2
+        nybb.set_index("intID"), nybb["intID"], buffer=5000, quad_segs=2
     )
     numpy.testing.assert_array_equal(
         head,
