@@ -6,26 +6,6 @@ import pytest
 from libpysal.graph.base import Graph
 
 
-def test_isomorphic_directed():
-    pytest.importorskip("networkx")
-    cycle = Graph.from_dicts({0: [1], 1: [2], 2: [0]})
-    relabeled = Graph.from_dicts({"a": ["c"], "b": ["a"], "c": ["b"]})
-    # Same total degrees as the cycle, but node 2 has no outgoing edges.
-    transitive = Graph.from_dicts({0: [1, 2], 1: [2], 2: []})
-
-    assert cycle.isomorphic(relabeled)
-    assert not cycle.isomorphic(transitive)
-
-
-def test_isomorphic_mixed_directionality():
-    pytest.importorskip("networkx")
-    cycle = Graph.from_dicts({0: [1], 1: [2], 2: [0]})
-    triangle = Graph.from_dicts({0: [1, 2], 1: [0, 2], 2: [0, 1]})
-
-    assert not cycle.isomorphic(triangle)
-    assert not triangle.isomorphic(cycle)
-
-
 @pytest.mark.network
 class TestSetOps:
     def setup_method(self):
@@ -95,6 +75,24 @@ class TestSetOps:
     def test_isomorphic(self):
         pytest.importorskip("networkx")
         assert self.distance2500.isomorphic(self.distance2500_id)
+
+    def test_isomorphic_directed(self):
+        pytest.importorskip("networkx")
+        cycle = Graph.from_dicts({0: [1], 1: [2], 2: [0]})
+        relabeled = Graph.from_dicts({"a": ["c"], "b": ["a"], "c": ["b"]})
+        # Same total degrees as the cycle, but node 2 has no outgoing edges.
+        transitive = Graph.from_dicts({0: [1, 2], 1: [2], 2: []})
+
+        assert cycle.isomorphic(relabeled)
+        assert not cycle.isomorphic(transitive)
+
+    def test_isomorphic_mixed_directionality(self):
+        pytest.importorskip("networkx")
+        cycle = Graph.from_dicts({0: [1], 1: [2], 2: [0]})
+        triangle = Graph.from_dicts({0: [1, 2], 1: [0, 2], 2: [0, 1]})
+
+        assert not cycle.isomorphic(triangle)
+        assert not triangle.isomorphic(cycle)
 
     def test___le__(self):
         assert self.distance500 <= self.distance2500
