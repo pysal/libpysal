@@ -3896,7 +3896,7 @@
       <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
     
     <span class="md-ellipsis">
-      <span title="libpysal.graph.Graph.isomorphic (Python method) — Check that two graphs are isomorphic. This requires that a re-labelling can be found to convert one graph into the other graph. Requires networkx."><span>isomorphic</span></span>
+      <span title="libpysal.graph.Graph.isomorphic (Python method) — Check that two graphs are isomorphic. This requires that a re-labelling can be found to convert one graph into the other graph. Directed and undirected graphs are never isomorphic to each other. Requires networkx."><span>isomorphic</span></span>
     </span>
   </a>
   
@@ -8519,7 +8519,7 @@
       <span aria-label="Python method" class="objinfo-icon objinfo-icon__procedure" title="Python method">M</span>
     
     <span class="md-ellipsis">
-      <span title="libpysal.graph.Graph.isomorphic (Python method) — Check that two graphs are isomorphic. This requires that a re-labelling can be found to convert one graph into the other graph. Requires networkx."><span>isomorphic</span></span>
+      <span title="libpysal.graph.Graph.isomorphic (Python method) — Check that two graphs are isomorphic. This requires that a re-labelling can be found to convert one graph into the other graph. Directed and undirected graphs are never isomorphic to each other. Requires networkx."><span>isomorphic</span></span>
     </span>
   </a>
   
@@ -9713,7 +9713,7 @@ adjacency is already canonically sorted and you are certain about it.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#libpysal.graph.Graph.intersects" title="libpysal.graph.Graph.intersects (Python method) — Returns True if left and right share at least one link, irrespective of weights value."><code class="xref py py-obj docutils literal notranslate"><span class="pre">intersects</span></code></a>(right)</p></td>
 <td><p>Returns True if left and right share at least one link, irrespective of weights value.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#libpysal.graph.Graph.isomorphic" title="libpysal.graph.Graph.isomorphic (Python method) — Check that two graphs are isomorphic. This requires that a re-labelling can be found to convert one graph into the other graph. Requires networkx."><code class="xref py py-obj docutils literal notranslate"><span class="pre">isomorphic</span></code></a>(right)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#libpysal.graph.Graph.isomorphic" title="libpysal.graph.Graph.isomorphic (Python method) — Check that two graphs are isomorphic. This requires that a re-labelling can be found to convert one graph into the other graph. Directed and undirected graphs are never isomorphic to each other. Requires networkx."><code class="xref py py-obj docutils literal notranslate"><span class="pre">isomorphic</span></code></a>(right)</p></td>
 <td><p>Check that two graphs are isomorphic.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#libpysal.graph.Graph.issubgraph" title="libpysal.graph.Graph.issubgraph (Python method) — Return True if every link in the left Graph also occurs in the right Graph. This requires both Graphs are labeled equally. Isolates are ignored."><code class="xref py py-obj docutils literal notranslate"><span class="pre">issubgraph</span></code></a>(right)</p></td>
@@ -11504,9 +11504,10 @@ the weight == 0 in the adjacency table.</p>
 
 <dl class="py method objdesc">
 <dt class="sig sig-object highlight py" id="libpysal.graph.Graph.isomorphic">
-<span class="sig-name descname"><span class="pre">isomorphic</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#libpysal.graph.Graph.isomorphic" title="libpysal.graph.Graph.isomorphic.right (Python parameter)"><span class="n"><span class="pre">right</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pysal/libpysal/blob/main/libpysal/graph/_set_ops.py#L187-L207"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#libpysal.graph.Graph.isomorphic" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">isomorphic</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#libpysal.graph.Graph.isomorphic" title="libpysal.graph.Graph.isomorphic.right (Python parameter)"><span class="n"><span class="pre">right</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pysal/libpysal/blob/main/libpysal/graph/_set_ops.py#L187-L210"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#libpysal.graph.Graph.isomorphic" title="Link to this definition">¶</a></dt>
 <dd><p>Check that two graphs are isomorphic. This requires that a re-labelling
-can be found to convert one graph into the other graph. Requires networkx.</p>
+can be found to convert one graph into the other graph. Directed and
+undirected graphs are never isomorphic to each other. Requires networkx.</p>
 </dd></dl>
 
 <dl class="py method objdesc">
