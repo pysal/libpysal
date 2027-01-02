@@ -743,3 +743,24 @@ def test_precomputed_coincident():
         exclude_self_weights=False,
     )
     np.testing.assert_array_equal(head, np.repeat(np.arange(7), 7))
+
+
+@pytest.mark.parametrize("kernel", ["bisquare", "gaussian"])
+def test_sparse_path_coincident(kernel):
+    # three coincident points at the origin, plus four outlying points
+    coords = np.array(
+        [[0, 0], [0, 0], [0, 0], [1, 0.1], [0.35, 1.1], [-1, 0.45], [0.1, -1.05]]
+    )
+    sparse_heads, sparse_tails, sparse_weights = _kernel(
+        coords, bandwidth=0.5, kernel=kernel, taper=True, coplanar="clique"
+    )
+    # complex bandwidth skips the sparse path, as in the test above
+    dense_heads, dense_tails, dense_weights = _kernel(
+        coords, bandwidth=complex(0.5), kernel=kernel, taper=True, coplanar="clique"
+    )
+    # each coincident point is linked to the other two
+    np.testing.assert_array_equal(sparse_heads[:6], [0, 0, 1, 1, 2, 2])
+    np.testing.assert_array_equal(sparse_tails[:6], [1, 2, 0, 2, 0, 1])
+    np.testing.assert_array_equal(sparse_heads, dense_heads)
+    np.testing.assert_array_equal(sparse_tails, dense_tails)
+    np.testing.assert_array_almost_equal(sparse_weights, np.real(dense_weights))
